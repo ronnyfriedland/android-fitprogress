@@ -37,6 +37,7 @@ import de.ronnyfriedland.ui.components.ChartCard
 import de.ronnyfriedland.ui.components.Metric
 import de.ronnyfriedland.ui.components.TrashIcon
 import de.ronnyfriedland.ui.theme.*
+import de.ronnyfriedland.ui.theme.readableFieldColors
 import de.ronnyfriedland.ui.util.fmt
 import de.ronnyfriedland.ui.util.localized
 import de.ronnyfriedland.ui.util.parseDate
@@ -52,10 +53,12 @@ fun DetailScreen(
     onChart: () -> Unit,
     showChart: Boolean,
     onDeleteEntry: (Entry) -> Unit,
-    onChangeImage: (String) -> Unit
+    onChangeImage: (String) -> Unit,
+    onRename: (String) -> Unit
 ) {
     val context = LocalContext.current
     var showImageFullscreen by remember { mutableStateOf(false) }
+    var showRenameDialog by remember { mutableStateOf(false) }
     val machineImage = remember(machine.image) { ImageStorage.loadImageBitmap(machine.image) }
 
     // Launcher for camera and gallery image chooser (long-press on machine image)
@@ -121,7 +124,13 @@ fun DetailScreen(
                     }
             ) {
                 Spacer(Modifier.height(20.dp))
-                Text(machine.name, color = TextMain, fontSize = 28.sp, fontWeight = FontWeight.Bold)
+                Text(
+                    machine.name,
+                    color = TextMain,
+                    fontSize = 28.sp,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.combinedClickable(onClick = {}, onLongClick = { showRenameDialog = true })
+                )
                 if (machineImage != null) {
                     Image(
                         machineImage.asImageBitmap(),
@@ -232,6 +241,45 @@ fun DetailScreen(
                 }
             }
         }
+    }
+
+    // Rename dialog: long-press on machine name
+    if (showRenameDialog) {
+        var newName by remember { mutableStateOf(machine.name) }
+        var nameError by remember { mutableStateOf(false) }
+        AlertDialog(
+            onDismissRequest = { showRenameDialog = false },
+            containerColor = Surface,
+            title = { Text(localized(context, "rename_machine"), color = TextMain) },
+            text = {
+                OutlinedTextField(
+                    value = newName,
+                    onValueChange = { newName = it; nameError = false },
+                    label = { Text(localized(context, "machine_name"), color = TextMain) },
+                    singleLine = true,
+                    isError = nameError,
+                    supportingText = { if (nameError) Text(localized(context, "please_name"), color = Color(0xFFFF8A80)) },
+                    colors = readableFieldColors()
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    if (newName.isBlank()) {
+                        nameError = true
+                    } else {
+                        onRename(newName.trim())
+                        showRenameDialog = false
+                    }
+                }) {
+                    Text(localized(context, "save"), color = Color(0xFF8BC6A0))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showRenameDialog = false }) {
+                    Text(localized(context, "cancel"), color = Muted)
+                }
+            }
+        )
     }
 
     // Fullscreen image modal: tap anywhere to dismiss

@@ -75,6 +75,9 @@ fun FitProgressApp(
                     },
                     onChangeImage = { path ->
                         machines = machineRepository.updateMachineImage(selected.id, path)
+                    },
+                    onRename = { name ->
+                        machines = machineRepository.updateMachineName(selected.id, name)
                     }
                 )
             }

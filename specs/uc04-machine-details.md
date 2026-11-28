@@ -22,7 +22,7 @@ The user views the comprehensive detail view of a selected machine. Navigation b
    - **Back Navigation (Gesture-based):** No textual link; navigation back is handled via:
      - Android system back swipe gesture (predictive back / edge swipe handled via `BackHandler`).
      - Screen horizontal swipe-right gesture on the upper header area.
-   - **Title:** Equipment name in prominent 28 sp bold text.
+   - **Title:** Equipment name in prominent 28 sp bold text. A long-press on the equipment name opens the rename dialog described below.
    - **Machine Image:** If the machine has an assigned image, it is rendered below the title (full width, ~180 dp height, cropped). Tapping it opens a fullscreen modal dialog (`usePlatformDefaultWidth = false`) showing the image fitted to the screen (`ContentScale.Fit`) on the dark `Bg` background; tapping anywhere on the modal or the system back gesture dismisses it.
    - **Latest Performance Card:**
      - Header: `last_entry`.
@@ -51,3 +51,6 @@ The user views the comprehensive detail view of a selected machine. Navigation b
 - [ ] Tapping the image opens a fullscreen modal; tapping anywhere on the modal dismisses it, and the system back gesture closes the modal before navigating back.
 - [ ] Long-pressing the image opens the image chooser; selecting a new photo updates the machine image on the detail screen and persists it.
 - [ ] Repetitions are always displayed together with rounds in the latest card and history list.
+- [ ] Long-pressing the equipment name opens a dialog containing the current name in a text field.
+- [ ] The rename dialog offers "Save" and "Cancel"; saving persists the new name and updates the title, canceling discards changes.
+- [ ] Saving an empty name is rejected with a validation message.
