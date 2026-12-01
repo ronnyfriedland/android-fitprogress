@@ -27,9 +27,15 @@ import de.ronnyfriedland.ui.util.localized
 /** Dialog for adding or editing a machine name and photo (camera/gallery). */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-fun MachineDialog(context: Context, onDismiss: () -> Unit, onSave: (String, String) -> Unit) {
-    var name by remember { mutableStateOf("") }
-    var imagePath by remember { mutableStateOf("") }
+fun MachineDialog(
+    context: Context,
+    initialName: String = "",
+    initialImage: String = "",
+    onDismiss: () -> Unit,
+    onSave: (String, String) -> Unit
+) {
+    var name by remember { mutableStateOf(initialName) }
+    var imagePath by remember { mutableStateOf(initialImage) }
     var error by remember { mutableStateOf(false) }
 
     // Launcher for camera and gallery image chooser
@@ -57,11 +63,12 @@ fun MachineDialog(context: Context, onDismiss: () -> Unit, onSave: (String, Stri
     }
 
     val preview = remember(imagePath) { ImageStorage.loadImageBitmap(imagePath) }
+    val titleKey = if (initialName.isNotBlank()) "edit_machine" else "add_machine"
 
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = Surface,
-        title = { Text(localized(context, "add_machine"), color = TextMain) },
+        title = { Text(localized(context, titleKey), color = TextMain) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 OutlinedTextField(

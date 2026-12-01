@@ -36,6 +36,7 @@ import de.ronnyfriedland.model.Machine
 import de.ronnyfriedland.ui.components.ChartCard
 import de.ronnyfriedland.ui.components.Metric
 import de.ronnyfriedland.ui.components.TrashIcon
+import de.ronnyfriedland.ui.dialogs.MachineDialog
 import de.ronnyfriedland.ui.theme.*
 import de.ronnyfriedland.ui.theme.readableFieldColors
 import de.ronnyfriedland.ui.util.fmt
@@ -53,38 +54,12 @@ fun DetailScreen(
     onChart: () -> Unit,
     showChart: Boolean,
     onDeleteEntry: (Entry) -> Unit,
-    onChangeImage: (String) -> Unit,
-    onRename: (String) -> Unit
+    onUpdateMachine: (String, String) -> Unit
 ) {
     val context = LocalContext.current
     var showImageFullscreen by remember { mutableStateOf(false) }
-    var showRenameDialog by remember { mutableStateOf(false) }
+    var showEditMachineDialog by remember { mutableStateOf(false) }
     val machineImage = remember(machine.image) { ImageStorage.loadImageBitmap(machine.image) }
-
-    // Launcher for camera and gallery image chooser (long-press on machine image)
-    val imageChooserLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
-        if (result.resultCode == Activity.RESULT_OK) {
-            val data = result.data
-            val uri = data?.data
-            val path = if (uri != null) {
-                ImageStorage.copyImageToAppStorage(context, uri)
-            } else {
-                @Suppress("DEPRECATION")
-                val bitmap = data?.extras?.get("data") as? Bitmap
-                if (bitmap != null) ImageStorage.saveBitmapToAppStorage(context, bitmap) else ""
-            }
-            if (path.isNotBlank()) onChangeImage(path)
-        }
-    }
-
-    fun launchImageChooser() {
-        val galleryIntent = Intent(Intent.ACTION_GET_CONTENT).apply { type = "image/*" }
-        val cameraIntent = Intent("android.media.action.IMAGE_CAPTURE")
-        val chooser = Intent.createChooser(galleryIntent, null).apply {
-            putExtra(Intent.EXTRA_INITIAL_INTENTS, arrayOf(cameraIntent))
-        }
-        imageChooserLauncher.launch(chooser)
-    }
 
     // Android standard back gesture handling (edge swipe / predictive back)
     BackHandler(onBack = onBack)
@@ -129,7 +104,7 @@ fun DetailScreen(
                     color = TextMain,
                     fontSize = 28.sp,
                     fontWeight = FontWeight.Bold,
-                    modifier = Modifier.combinedClickable(onClick = {}, onLongClick = { showRenameDialog = true })
+                    modifier = Modifier.combinedClickable(onClick = {}, onLongClick = { showEditMachineDialog = true })
                 )
                 if (machineImage != null) {
                     Image(
@@ -142,7 +117,7 @@ fun DetailScreen(
                             .height(180.dp)
                             .combinedClickable(
                                 onClick = { showImageFullscreen = true },
-                                onLongClick = { launchImageChooser() }
+                                onLongClick = { showEditMachineDialog = true }
                             )
                     )
                 }
@@ -243,41 +218,16 @@ fun DetailScreen(
         }
     }
 
-    // Rename dialog: long-press on machine name
-    if (showRenameDialog) {
-        var newName by remember { mutableStateOf(machine.name) }
-        var nameError by remember { mutableStateOf(false) }
-        AlertDialog(
-            onDismissRequest = { showRenameDialog = false },
-            containerColor = Surface,
-            title = { Text(localized(context, "rename_machine"), color = TextMain) },
-            text = {
-                OutlinedTextField(
-                    value = newName,
-                    onValueChange = { newName = it; nameError = false },
-                    label = { Text(localized(context, "machine_name"), color = TextMain) },
-                    singleLine = true,
-                    isError = nameError,
-                    supportingText = { if (nameError) Text(localized(context, "please_name"), color = Color(0xFFFF8A80)) },
-                    colors = readableFieldColors()
-                )
-            },
-            confirmButton = {
-                TextButton(onClick = {
-                    if (newName.isBlank()) {
-                        nameError = true
-                    } else {
-                        onRename(newName.trim())
-                        showRenameDialog = false
-                    }
-                }) {
-                    Text(localized(context, "save"), color = Color(0xFF8BC6A0))
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { showRenameDialog = false }) {
-                    Text(localized(context, "cancel"), color = Muted)
-                }
+    // Edit machine dialog: long-press on machine name or image
+    if (showEditMachineDialog) {
+        MachineDialog(
+            context = context,
+            initialName = machine.name,
+            initialImage = machine.image,
+            onDismiss = { showEditMachineDialog = false },
+            onSave = { name, image ->
+                onUpdateMachine(name, image)
+                showEditMachineDialog = false
             }
         )
     }

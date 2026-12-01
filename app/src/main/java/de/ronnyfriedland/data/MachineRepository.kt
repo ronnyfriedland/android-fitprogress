@@ -27,6 +27,9 @@ interface MachineRepository {
 
     /** Updates the name of a machine, returning the updated list. */
     fun updateMachineName(id: Long, name: String): List<Machine>
+
+    /** Updates the name and image of a machine, returning the updated list. */
+    fun updateMachine(id: Long, name: String, image: String): List<Machine>
 }
 
 /**
@@ -78,6 +81,12 @@ class SharedPreferencesMachineRepository(context: Context) : MachineRepository {
 
     override fun updateMachineName(id: Long, name: String): List<Machine> {
         val updated = getMachines().map { if (it.id == id) it.copy(name = name) else it }
+        saveMachines(updated)
+        return updated
+    }
+
+    override fun updateMachine(id: Long, name: String, image: String): List<Machine> {
+        val updated = getMachines().map { if (it.id == id) it.copy(name = name, image = image) else it }
         saveMachines(updated)
         return updated
     }

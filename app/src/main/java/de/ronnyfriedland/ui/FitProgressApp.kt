@@ -73,11 +73,8 @@ fun FitProgressApp(
                     onDeleteEntry = { entry ->
                         entriesForSelected = entryRepository.deleteEntry(selected.id, entry)
                     },
-                    onChangeImage = { path ->
-                        machines = machineRepository.updateMachineImage(selected.id, path)
-                    },
-                    onRename = { name ->
-                        machines = machineRepository.updateMachineName(selected.id, name)
+                    onUpdateMachine = { name, image ->
+                        machines = machineRepository.updateMachine(selected.id, name, image)
                     }
                 )
             }
