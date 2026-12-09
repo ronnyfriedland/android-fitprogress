@@ -46,7 +46,7 @@ The user views the main dashboard containing all registered gym machines / equip
 - [ ] If no machines exist, the user clearly sees the empty state message.
 - [ ] Equipment tiles load thumbnail images efficiently without blocking UI rendering.
 - [ ] When an image is missing, the tile displays the first character of the machine name in uppercase on a dark surface background.
-- [ ] The latest workout stats reflect the entry with the most recent date, including repetitions and rounds.
+- [ ] The latest workout stats reflect the most recent entry (when multiple entries exist on the same day, the latest recorded entry on that day is shown), including repetitions and rounds.
 - [ ] A machine trained today displays a checkmark badge on its tile; machines not trained today show no badge.
 - [ ] The badge uses the same Canvas-drawn vector style and accent color as the app's other custom icons.
 - [ ] Tapping a card opens the correct machine detail screen.

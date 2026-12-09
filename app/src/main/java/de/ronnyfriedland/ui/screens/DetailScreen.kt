@@ -1,8 +1,5 @@
 package de.ronnyfriedland.ui.screens
 
-import android.app.Activity
-import android.content.Intent
-import android.graphics.Bitmap
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -124,7 +121,7 @@ fun DetailScreen(
                                 )
                         )
                     }
-                    val latest = entries.maxByOrNull { parseDate(it.date) }
+                    val latest = entries.firstOrNull()
                     Card(
                         Modifier.fillMaxWidth().padding(top = 16.dp),
                         colors = CardDefaults.cardColors(containerColor = Surface),
@@ -174,8 +171,8 @@ fun DetailScreen(
                 }
             } else {
                 items(
-                    items = entries.sortedByDescending { parseDate(it.date) },
-                    key = { "${it.date}_${it.weight}_${it.reps}_${it.rounds}" }
+                    items = entries.sortedWith(compareByDescending<Entry> { parseDate(it.date) }.thenByDescending { it.timestamp }),
+                    key = { "${it.timestamp}_${it.date}_${it.weight}_${it.reps}_${it.rounds}" }
                 ) { entry ->
                     var revealDelete by remember(entry) { mutableStateOf(false) }
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {

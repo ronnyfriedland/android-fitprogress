@@ -34,4 +34,4 @@ The user deletes an individual workout entry from the machine's history list by 
 - [ ] Swiping left reveals the delete button with smooth drag detection.
 - [ ] Swiping right hides the delete button.
 - [ ] Tapping the revealed delete button deletes the selected entry immediately.
-- [ ] If the deleted entry was the latest one, the "Latest Entry" card automatically updates to show the previous entry (or empty state).
+- [ ] If the deleted entry was the latest one, the "Latest Entry" card automatically updates to show the previous most recent entry (or empty state if no entries remain).

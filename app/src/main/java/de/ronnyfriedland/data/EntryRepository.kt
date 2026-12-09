@@ -33,6 +33,8 @@ interface EntryRepository {
 class SharedPreferencesEntryRepository(context: Context) : EntryRepository {
     private val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
 
+    private val entryComparator = compareByDescending<Entry> { parseDate(it.date) }.thenByDescending { it.timestamp }
+
     override fun getEntries(machineId: Long): List<Entry> {
         val key = keyForMachine(machineId)
         val raw = prefs.getString(key, null)
@@ -50,12 +52,12 @@ class SharedPreferencesEntryRepository(context: Context) : EntryRepository {
     }
 
     override fun getLatestEntry(machineId: Long): Entry? {
-        return getEntries(machineId).maxByOrNull { parseDate(it.date) }
+        return getEntries(machineId).firstOrNull()
     }
 
     override fun addEntry(machineId: Long, entry: Entry): List<Entry> {
         val current = getEntries(machineId)
-        val updated = (current + entry).sortedByDescending { parseDate(it.date) }
+        val updated = (current + entry).sortedWith(entryComparator)
         saveEntries(machineId, updated)
         return updated
     }
@@ -76,7 +78,14 @@ class SharedPreferencesEntryRepository(context: Context) : EntryRepository {
     private fun saveEntries(machineId: Long, entries: List<Entry>) {
         val array = JSONArray()
         entries.forEach { e ->
-            array.put(JSONObject().put("date", e.date).put("weight", e.weight).put("reps", e.reps).put("rounds", e.rounds))
+            array.put(
+                JSONObject()
+                    .put("date", e.date)
+                    .put("weight", e.weight)
+                    .put("reps", e.reps)
+                    .put("rounds", e.rounds)
+                    .put("timestamp", e.timestamp)
+            )
         }
         prefs.edit {
             putString(keyForMachine(machineId), array.toString())
@@ -88,8 +97,17 @@ class SharedPreferencesEntryRepository(context: Context) : EntryRepository {
             val array = JSONArray(raw)
             (0 until array.length()).map { i ->
                 val obj = array.getJSONObject(i)
-                Entry(obj.optString("date"), obj.optDouble("weight"), obj.optInt("reps"), obj.optInt("rounds", 1).coerceAtLeast(1))
-            }.sortedByDescending { parseDate(it.date) }
+                val date = obj.optString("date")
+                val weight = obj.optDouble("weight")
+                val reps = obj.optInt("reps")
+                val rounds = obj.optInt("rounds", 1).coerceAtLeast(1)
+                val timestamp = if (obj.has("timestamp")) {
+                    obj.optLong("timestamp")
+                } else {
+                    parseDate(date) + i
+                }
+                Entry(date, weight, reps, rounds, timestamp)
+            }.sortedWith(entryComparator)
         } catch (_: Exception) {
             emptyList()
         }
@@ -105,8 +123,17 @@ class SharedPreferencesEntryRepository(context: Context) : EntryRepository {
                     val arr = obj.optJSONArray("entries") ?: return emptyList()
                     return (0 until arr.length()).map { j ->
                         val e = arr.getJSONObject(j)
-                        Entry(e.optString("date"), e.optDouble("weight"), e.optInt("reps"), e.optInt("rounds", 1).coerceAtLeast(1))
-                    }.sortedByDescending { parseDate(it.date) }
+                        val date = e.optString("date")
+                        val weight = e.optDouble("weight")
+                        val reps = e.optInt("reps")
+                        val rounds = e.optInt("rounds", 1).coerceAtLeast(1)
+                        val timestamp = if (e.has("timestamp")) {
+                            e.optLong("timestamp")
+                        } else {
+                            parseDate(date) + j
+                        }
+                        Entry(date, weight, reps, rounds, timestamp)
+                    }.sortedWith(entryComparator)
                 }
             }
             emptyList()

@@ -1,7 +1,7 @@
 # UC05: Add Workout Entry
 
 ## 1. Description
-The user logs a completed exercise set on the currently selected machine, recording the weight in kilograms, the number of repetitions, and optionally the number of rounds. Incomplete or invalid fields are visually highlighted with red borders and localized error labels, identical to the machine creation dialog.
+The user logs a completed exercise set on the currently selected machine, recording the weight in kilograms, the number of repetitions, and optionally the number of rounds. Multiple workout entries per day are fully supported and ordered chronologically with creation timestamps. Incomplete or invalid fields are visually highlighted with red borders and localized error labels, identical to the machine creation dialog.
 
 ---
 
@@ -58,4 +58,4 @@ The user logs a completed exercise set on the currently selected machine, record
 - [ ] Entries are persisted immediately to local storage via `EntryRepository`, including the rounds value.
 - [ ] Entries stored before the rounds feature load with `rounds = 1`.
 - [ ] Empty rounds input defaults to `1`; values `< 1` or non-numeric input show a validation error.
-- [ ] New entries are automatically sorted into the chronological position in the history list.
+- [ ] Multiple entries per day are supported; newly added entries on the same day automatically become the latest entry on top of the history list and in the latest performance card.

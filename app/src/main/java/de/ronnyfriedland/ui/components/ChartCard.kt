@@ -26,12 +26,12 @@ import de.ronnyfriedland.ui.util.parseDate
 fun ChartCard(entries: List<Entry>) {
     val context = LocalContext.current
     val dailyVolumes = entries
-        .sortedBy { parseDate(it.date) }
-        .takeLast(10)
+        .sortedWith(compareBy<Entry> { parseDate(it.date) }.thenBy { it.timestamp })
         .groupBy { it.date }
         .map { (_, dayEntries) ->
             dayEntries.sumOf { it.weight * it.reps * it.rounds }
         }
+        .takeLast(10)
     Card(
         Modifier.fillMaxWidth().padding(top = 10.dp),
         colors = CardDefaults.cardColors(containerColor = Surface),

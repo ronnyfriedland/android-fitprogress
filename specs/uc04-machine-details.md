@@ -26,13 +26,13 @@ The user views the comprehensive detail view of a selected machine. Navigation b
    - **Machine Image:** If the machine has an assigned image, it is rendered below the title (full width, ~180 dp height, cropped). Tapping it opens a fullscreen modal dialog (`usePlatformDefaultWidth = false`) showing the image fitted to the screen (`ContentScale.Fit`) on the dark `Bg` background; tapping anywhere on the modal or the system back gesture dismisses it. Long-pressing the machine image (or the equipment name) opens `MachineDialog`.
    - **Latest Performance Card:**
      - Header: `last_entry`.
-     - Date of the most recent workout set.
+     - Date and metrics of the most recent workout set (when multiple entries exist on the same date, the last recorded entry is displayed).
      - Metrics: Two large figures showing `weight` (with "kg") and `repetitions` displayed together with `rounds` (e.g. `"12 reps × 3 rounds"`).
      - If no entries exist: Displays `no_training_data`.
    - **Chart Toggle Button:** Allows displaying or hiding the visual progress chart (`UC07`).
    - **History Section:**
      - Header: `history`.
-     - Reverse-chronological list of workout entries showing date, weight in kg, and repetitions together with rounds.
+     - Reverse-chronological list of workout entries showing date, weight in kg, and repetitions together with rounds. Entries on the same date are ordered with the most recent entry on top.
      - If no entries exist: Displays placeholder text (`entries_here`).
 4. The user can tap the Floating Action Button (`+`) to add a new workout entry (`UC05`).
 5. The user can swipe any history row to reveal the delete action (`UC06`).
@@ -44,9 +44,9 @@ The user views the comprehensive detail view of a selected machine. Navigation b
 - [ ] No static text link is shown for back navigation.
 - [ ] Android system back gesture (edge swipe) seamlessly returns the user to the overview screen via `BackHandler`.
 - [ ] Horizontal swipe-to-right gesture on the detail header section navigates back.
-- [ ] The "Latest Entry" card automatically reflects the highest date entry.
+- [ ] The "Latest Entry" card automatically reflects the most recent entry (the latest recorded entry when multiple entries exist on the same date).
 - [ ] The entire entries view (header, latest entry card, chart, and history items) is scrollable within a single unified `LazyColumn` scroll container.
-- [ ] History list is sorted in descending chronological order (newest on top).
+- [ ] History list is sorted in descending chronological order (newest on top; for multiple entries on the same date, newer entries appear above older entries).
 - [ ] Number formatting adheres to locale standards (e.g., German decimal comma).
 - [ ] The machine image is shown on the detail screen when an image exists; machines without an image show no broken image area.
 - [ ] Tapping the image opens a fullscreen modal; tapping anywhere on the modal dismisses it, and the system back gesture closes the modal before navigating back.
