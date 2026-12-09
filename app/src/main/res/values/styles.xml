@@ -5,5 +5,8 @@
         <item name="android:statusBarColor">#111513</item>
         <item name="android:navigationBarColor">#111513</item>
         <item name="android:windowLightNavigationBar">false</item>
+        <item name="android:windowBackground">#111513</item>
+        <item name="android:windowSplashScreenBackground">#111513</item>
+        <item name="android:windowSplashScreenIconBackgroundColor">#111513</item>
     </style>
 </resources>

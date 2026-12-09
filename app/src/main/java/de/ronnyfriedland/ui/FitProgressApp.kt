@@ -1,9 +1,17 @@
 package de.ronnyfriedland.ui
 
 import android.content.Context
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleOut
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import de.ronnyfriedland.data.EntryRepository
@@ -16,6 +24,7 @@ import de.ronnyfriedland.ui.dialogs.EntryDialog
 import de.ronnyfriedland.ui.dialogs.MachineDialog
 import de.ronnyfriedland.ui.screens.DetailScreen
 import de.ronnyfriedland.ui.screens.OverviewScreen
+import de.ronnyfriedland.ui.screens.SplashScreen
 import de.ronnyfriedland.ui.theme.Bg
 import de.ronnyfriedland.ui.theme.FitProgressTheme
 import de.ronnyfriedland.ui.theme.Muted
@@ -33,6 +42,7 @@ fun FitProgressApp(
     machineRepository: MachineRepository = remember { SharedPreferencesMachineRepository(context) },
     entryRepository: EntryRepository = remember { SharedPreferencesEntryRepository(context) }
 ) {
+    var showSplash by rememberSaveable { mutableStateOf(true) }
     var machines by remember { mutableStateOf(machineRepository.getMachines()) }
     var selectedId by remember { mutableStateOf<Long?>(null) }
     var entriesForSelected by remember { mutableStateOf<List<Entry>>(emptyList()) }
@@ -51,40 +61,51 @@ fun FitProgressApp(
 
     FitProgressTheme {
         Surface(Modifier.fillMaxSize(), color = Bg) {
-            if (selected == null) {
-                OverviewScreen(
-                    machines = machines,
-                    getLatestEntry = { machineId -> entryRepository.getLatestEntry(machineId) },
-                    trainedToday = { machineId ->
-                        val today = SimpleDateFormat("dd.MM.yyyy", Locale.getDefault()).format(Date())
-                        entryRepository.getEntries(machineId).any { it.date == today }
-                    },
-                    onOpen = { selectedId = it },
-                    onAdd = { showMachineDialog = true },
-                    onLongPressMachine = { machinePendingDelete = it }
-                )
-            } else {
-                DetailScreen(
-                    machine = selected,
-                    entries = entriesForSelected,
-                    onBack = { selectedId = null; showChart = false },
-                    onAdd = {
-                        entryPendingEdit = null
-                        showEntryDialog = true
-                    },
-                    onChart = { showChart = !showChart },
-                    showChart = showChart,
-                    onEditEntry = { entry ->
-                        entryPendingEdit = entry
-                        showEntryDialog = true
-                    },
-                    onDeleteEntry = { entry ->
-                        entriesForSelected = entryRepository.deleteEntry(selected.id, entry)
-                    },
-                    onUpdateMachine = { name, image ->
-                        machines = machineRepository.updateMachine(selected.id, name, image)
-                    }
-                )
+            Box(Modifier.fillMaxSize()) {
+                if (selected == null) {
+                    OverviewScreen(
+                        machines = machines,
+                        getLatestEntry = { machineId -> entryRepository.getLatestEntry(machineId) },
+                        trainedToday = { machineId ->
+                            val today = SimpleDateFormat("dd.MM.yyyy", Locale.getDefault()).format(Date())
+                            entryRepository.getEntries(machineId).any { it.date == today }
+                        },
+                        onOpen = { selectedId = it },
+                        onAdd = { showMachineDialog = true },
+                        onLongPressMachine = { machinePendingDelete = it }
+                    )
+                } else {
+                    DetailScreen(
+                        machine = selected,
+                        entries = entriesForSelected,
+                        onBack = { selectedId = null; showChart = false },
+                        onAdd = {
+                            entryPendingEdit = null
+                            showEntryDialog = true
+                        },
+                        onChart = { showChart = !showChart },
+                        showChart = showChart,
+                        onEditEntry = { entry ->
+                            entryPendingEdit = entry
+                            showEntryDialog = true
+                        },
+                        onDeleteEntry = { entry ->
+                            entriesForSelected = entryRepository.deleteEntry(selected.id, entry)
+                        },
+                        onUpdateMachine = { name, image ->
+                            machines = machineRepository.updateMachine(selected.id, name, image)
+                        }
+                    )
+                }
+
+                AnimatedVisibility(
+                    visible = showSplash,
+                    enter = EnterTransition.None,
+                    exit = fadeOut(animationSpec = tween(durationMillis = 400, easing = FastOutSlowInEasing)) +
+                        scaleOut(targetScale = 1.05f, animationSpec = tween(durationMillis = 400, easing = FastOutSlowInEasing))
+                ) {
+                    SplashScreen(onFinished = { showSplash = false })
+                }
             }
         }
     }

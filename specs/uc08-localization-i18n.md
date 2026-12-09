@@ -28,7 +28,7 @@ The `localized(context: Context, key: String): String` composable function execu
 
 ## 4. Key Catalog
 All translation files maintain a matching set of keys:
-- Navigation & Headers: `your_training`, `machines_count`, `back`, `last_entry`, `history`, `entry_title`
+- Navigation & Headers: `your_training`, `machines_count`, `back`, `last_entry`, `history`, `entry_title`, `splash_tagline`
 - Labels & Fields: `weight`, `repetitions`, `date`, `weight_kg`, `reps`, `reps_unit`, `machine_name`, `own_image`
 - Actions: `upload_image`, `remove_image`, `save`, `cancel`, `delete`, `yes`, `no`, `show_chart`, `hide_chart`
 - Chart: `chart_title`, `chart_weight`, `chart_reps`, `chart_scale_note`

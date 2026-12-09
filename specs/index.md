@@ -12,7 +12,7 @@ The application follows clean architectural separation between Domain Models, Da
 - **Root & Navigation:** `de.ronnyfriedland.ui.FitProgressApp`, `MainActivity`
 - **Domain Models:** `de.ronnyfriedland.model.Machine`, `de.ronnyfriedland.model.Entry`
 - **Data Layer:** `de.ronnyfriedland.data.MachineRepository`, `de.ronnyfriedland.data.EntryRepository`, `de.ronnyfriedland.data.ImageStorage`
-- **UI Screens & Components:** `OverviewScreen`, `DetailScreen`, `MachineTile`, `ChartCard`, `MachineDialog`, `EntryDialog`
+- **UI Screens & Components:** `SplashScreen`, `OverviewScreen`, `DetailScreen`, `MachineTile`, `ChartCard`, `MachineDialog`, `EntryDialog`
 - **Theme & Utilities:** `FitProgressTheme`, `Localization`
 
 ---
@@ -33,3 +33,4 @@ The application follows clean architectural separation between Domain Models, Da
 | [UC10: Image Storage](uc10-image-storage.md) | Core Services | Internal file system image saving, URI stream copy, and decoding. |
 | [UC11: Theming & Styling](uc11-theming-and-styling.md) | UI/UX & Design | Dark theme, high-contrast inputs, custom vector graphics, and brand icon. |
 | [UC13: Edit Workout Entry](uc13-edit-workout-entry.md) | Workout Tracking | Modifying existing entries via long-press with pre-filled entry dialog. |
+| [UC14: Animated Splash Screen](uc14-splash-screen.md) | UI/UX & Design | Branded dark-mode launch splash screen with choreographed Compose animations. |
