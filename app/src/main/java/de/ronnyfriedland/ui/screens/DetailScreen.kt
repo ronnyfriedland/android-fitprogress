@@ -17,6 +17,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.input.pointer.pointerInput
@@ -50,6 +51,7 @@ fun DetailScreen(
     onAdd: () -> Unit,
     onChart: () -> Unit,
     showChart: Boolean,
+    onEditEntry: (Entry) -> Unit = {},
     onDeleteEntry: (Entry) -> Unit,
     onUpdateMachine: (String, String) -> Unit
 ) {
@@ -123,7 +125,20 @@ fun DetailScreen(
                     }
                     val latest = entries.firstOrNull()
                     Card(
-                        Modifier.fillMaxWidth().padding(top = 16.dp),
+                        Modifier
+                            .fillMaxWidth()
+                            .padding(top = 16.dp)
+                            .clip(RoundedCornerShape(18.dp))
+                            .then(
+                                if (latest != null) {
+                                    Modifier.combinedClickable(
+                                        onClick = {},
+                                        onLongClick = { onEditEntry(latest) }
+                                    )
+                                } else {
+                                    Modifier
+                                }
+                            ),
                         colors = CardDefaults.cardColors(containerColor = Surface),
                         shape = RoundedCornerShape(18.dp)
                     ) {
@@ -176,10 +191,15 @@ fun DetailScreen(
                 ) { entry ->
                     var revealDelete by remember(entry) { mutableStateOf(false) }
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                        // Swipeable entry card: drag left to reveal delete button
+                        // Swipeable entry card: drag left to reveal delete button, long-press to edit
                         Card(
                             Modifier
                                 .weight(1f)
+                                .clip(RoundedCornerShape(14.dp))
+                                .combinedClickable(
+                                    onClick = {},
+                                    onLongClick = { onEditEntry(entry) }
+                                )
                                 .pointerInput(entry) {
                                     var drag = 0f
                                     detectHorizontalDragGestures(

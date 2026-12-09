@@ -32,3 +32,4 @@ The application follows clean architectural separation between Domain Models, Da
 | [UC09: Data Persistence](uc09-data-persistence.md) | Core Services | Repository pattern, SharedPreferences JSON, and data migration. |
 | [UC10: Image Storage](uc10-image-storage.md) | Core Services | Internal file system image saving, URI stream copy, and decoding. |
 | [UC11: Theming & Styling](uc11-theming-and-styling.md) | UI/UX & Design | Dark theme, high-contrast inputs, custom vector graphics, and brand icon. |
+| [UC13: Edit Workout Entry](uc13-edit-workout-entry.md) | Workout Tracking | Modifying existing entries via long-press with pre-filled entry dialog. |

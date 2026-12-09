@@ -35,8 +35,9 @@ The user views the comprehensive detail view of a selected machine. Navigation b
      - Reverse-chronological list of workout entries showing date, weight in kg, and repetitions together with rounds. Entries on the same date are ordered with the most recent entry on top.
      - If no entries exist: Displays placeholder text (`entries_here`).
 4. The user can tap the Floating Action Button (`+`) to add a new workout entry (`UC05`).
-5. The user can swipe any history row to reveal the delete action (`UC06`).
-6. The user swipes back (or performs Android back gesture) to return to `OverviewScreen`.
+5. The user can long-press the latest entry card or any history row to edit the entry (`UC13`).
+6. The user can swipe any history row to reveal the delete action (`UC06`).
+7. The user swipes back (or performs Android back gesture) to return to `OverviewScreen`.
 
 ---
 

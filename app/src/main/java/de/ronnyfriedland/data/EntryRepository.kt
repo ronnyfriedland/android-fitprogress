@@ -20,6 +20,9 @@ interface EntryRepository {
     /** Adds a new workout entry to the given machine, returning the updated list of entries. */
     fun addEntry(machineId: Long, entry: Entry): List<Entry>
 
+    /** Updates an existing workout entry for the given machine, returning the updated list. */
+    fun updateEntry(machineId: Long, oldEntry: Entry, newEntry: Entry): List<Entry>
+
     /** Deletes a specific workout entry from the given machine, returning the updated list. */
     fun deleteEntry(machineId: Long, entry: Entry): List<Entry>
 
@@ -58,6 +61,21 @@ class SharedPreferencesEntryRepository(context: Context) : EntryRepository {
     override fun addEntry(machineId: Long, entry: Entry): List<Entry> {
         val current = getEntries(machineId)
         val updated = (current + entry).sortedWith(entryComparator)
+        saveEntries(machineId, updated)
+        return updated
+    }
+
+    override fun updateEntry(machineId: Long, oldEntry: Entry, newEntry: Entry): List<Entry> {
+        val current = getEntries(machineId)
+        var replaced = false
+        val updated = current.map { entry ->
+            if (!replaced && entry == oldEntry) {
+                replaced = true
+                newEntry
+            } else {
+                entry
+            }
+        }.sortedWith(entryComparator)
         saveEntries(machineId, updated)
         return updated
     }

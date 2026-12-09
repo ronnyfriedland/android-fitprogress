@@ -12,21 +12,31 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import de.ronnyfriedland.model.Entry
 import de.ronnyfriedland.ui.theme.Muted
 import de.ronnyfriedland.ui.theme.Surface
 import de.ronnyfriedland.ui.theme.TextMain
 import de.ronnyfriedland.ui.theme.readableFieldColors
+import de.ronnyfriedland.ui.util.fmt
 import de.ronnyfriedland.ui.util.localized
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
-/** Dialog for recording a new training entry (weight in kg and repetitions). */
+/** Dialog for recording a new training entry or editing an existing one. */
 @Composable
-fun EntryDialog(context: Context, onDismiss: () -> Unit, onSave: (Double, Int, Int) -> Unit) {
-    var weight by remember { mutableStateOf("") }
-    var reps by remember { mutableStateOf("") }
-    var rounds by remember { mutableStateOf("") }
+fun EntryDialog(
+    context: Context,
+    initialEntry: Entry? = null,
+    onDismiss: () -> Unit,
+    onSave: (Double, Int, Int) -> Unit
+) {
+    val displayDate = remember(initialEntry) {
+        initialEntry?.date ?: SimpleDateFormat("dd.MM.yyyy", Locale.getDefault()).format(Date())
+    }
+    var weight by remember(initialEntry) { mutableStateOf(initialEntry?.let { fmt(it.weight) } ?: "") }
+    var reps by remember(initialEntry) { mutableStateOf(initialEntry?.reps?.toString() ?: "") }
+    var rounds by remember(initialEntry) { mutableStateOf(initialEntry?.rounds?.toString() ?: "") }
     var weightError by remember { mutableStateOf(false) }
     var repsError by remember { mutableStateOf(false) }
     var roundsError by remember { mutableStateOf(false) }
@@ -38,7 +48,7 @@ fun EntryDialog(context: Context, onDismiss: () -> Unit, onSave: (Double, Int, I
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
-                    "${localized(context, "date")}: ${SimpleDateFormat("dd.MM.yyyy", Locale.getDefault()).format(Date())}",
+                    "${localized(context, "date")}: $displayDate",
                     color = Muted
                 )
                 OutlinedTextField(

@@ -28,6 +28,7 @@ interface EntryRepository {
     fun getEntries(machineId: Long): List<Entry>
     fun getLatestEntry(machineId: Long): Entry?
     fun addEntry(machineId: Long, entry: Entry): List<Entry>
+    fun updateEntry(machineId: Long, oldEntry: Entry, newEntry: Entry): List<Entry>
     fun deleteEntry(machineId: Long, entry: Entry): List<Entry>
     fun deleteEntriesForMachine(machineId: Long)
 }

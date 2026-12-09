@@ -38,6 +38,7 @@ fun FitProgressApp(
     var entriesForSelected by remember { mutableStateOf<List<Entry>>(emptyList()) }
     var showMachineDialog by remember { mutableStateOf(false) }
     var showEntryDialog by remember { mutableStateOf(false) }
+    var entryPendingEdit by remember { mutableStateOf<Entry?>(null) }
     var showChart by remember { mutableStateOf(false) }
     var machinePendingDelete by remember { mutableStateOf<Machine?>(null) }
 
@@ -67,9 +68,16 @@ fun FitProgressApp(
                     machine = selected,
                     entries = entriesForSelected,
                     onBack = { selectedId = null; showChart = false },
-                    onAdd = { showEntryDialog = true },
+                    onAdd = {
+                        entryPendingEdit = null
+                        showEntryDialog = true
+                    },
                     onChart = { showChart = !showChart },
                     showChart = showChart,
+                    onEditEntry = { entry ->
+                        entryPendingEdit = entry
+                        showEntryDialog = true
+                    },
                     onDeleteEntry = { entry ->
                         entriesForSelected = entryRepository.deleteEntry(selected.id, entry)
                     },
@@ -113,10 +121,24 @@ fun FitProgressApp(
     }
 
     if (showEntryDialog && selected != null) {
-        EntryDialog(context = context, onDismiss = { showEntryDialog = false }) { weight, reps, rounds ->
-            val date = SimpleDateFormat("dd.MM.yyyy", Locale.getDefault()).format(Date())
-            entriesForSelected = entryRepository.addEntry(selected.id, Entry(date, weight, reps, rounds))
+        val editing = entryPendingEdit
+        EntryDialog(
+            context = context,
+            initialEntry = editing,
+            onDismiss = {
+                showEntryDialog = false
+                entryPendingEdit = null
+            }
+        ) { weight, reps, rounds ->
+            if (editing != null) {
+                val updatedEntry = editing.copy(weight = weight, reps = reps, rounds = rounds)
+                entriesForSelected = entryRepository.updateEntry(selected.id, editing, updatedEntry)
+            } else {
+                val date = SimpleDateFormat("dd.MM.yyyy", Locale.getDefault()).format(Date())
+                entriesForSelected = entryRepository.addEntry(selected.id, Entry(date, weight, reps, rounds))
+            }
             showEntryDialog = false
+            entryPendingEdit = null
         }
     }
 }
