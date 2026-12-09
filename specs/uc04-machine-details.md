@@ -1,7 +1,7 @@
 # UC04: Machine Details
 
 ## 1. Description
-The user views the comprehensive detail view of a selected machine. Navigation back to the overview is performed via swipe gesture (aligned with Android 17 gesture navigation standards) rather than a text link. The screen presents the equipment name, the machine photo (with fullscreen modal viewer), a prominent summary card of the latest workout record, a toggleable progress chart, and the chronological history of all recorded training sets.
+The user views the comprehensive detail view of a selected machine. Navigation back to the overview is performed via swipe gesture (aligned with Android 17 gesture navigation standards) rather than a text link. The screen presents the equipment name, the machine photo (with fullscreen modal viewer), a prominent summary card of the latest workout record, a toggleable progress chart, and the chronological history of all recorded training sets in a scrollable view.
 
 ---
 
@@ -18,7 +18,7 @@ The user views the comprehensive detail view of a selected machine. Navigation b
 ## 4. Main Flow
 1. The user taps a machine tile on the overview screen.
 2. The system transitions to `DetailScreen` and queries `EntryRepository.getEntries(selectedId)`.
-3. The screen renders:
+3. The screen renders a unified scrollable view (`LazyColumn`):
    - **Back Navigation (Gesture-based):** No textual link; navigation back is handled via:
      - Android system back swipe gesture (predictive back / edge swipe handled via `BackHandler`).
      - Screen horizontal swipe-right gesture on the upper header area.
@@ -45,6 +45,7 @@ The user views the comprehensive detail view of a selected machine. Navigation b
 - [ ] Android system back gesture (edge swipe) seamlessly returns the user to the overview screen via `BackHandler`.
 - [ ] Horizontal swipe-to-right gesture on the detail header section navigates back.
 - [ ] The "Latest Entry" card automatically reflects the highest date entry.
+- [ ] The entire entries view (header, latest entry card, chart, and history items) is scrollable within a single unified `LazyColumn` scroll container.
 - [ ] History list is sorted in descending chronological order (newest on top).
 - [ ] Number formatting adheres to locale standards (e.g., German decimal comma).
 - [ ] The machine image is shown on the detail screen when an image exists; machines without an image show no broken image area.
@@ -53,3 +54,4 @@ The user views the comprehensive detail view of a selected machine. Navigation b
 - [ ] `MachineDialog` allows editing the equipment name and selecting, changing, or removing the machine photo (via camera or gallery).
 - [ ] Saving persists both the updated name and photo, immediately updating the detail screen; canceling discards changes.
 - [ ] Saving an empty name is rejected with a validation message.
+
