@@ -52,7 +52,7 @@ The user views the comprehensive detail view of a selected machine. Navigation b
 - [ ] The machine image is shown on the detail screen when an image exists; machines without an image show no broken image area.
 - [ ] Tapping the image opens a fullscreen modal; tapping anywhere on the modal dismisses it, and the system back gesture closes the modal before navigating back.
 - [ ] Long-pressing the machine image or equipment name opens `MachineDialog` pre-filled with the current name and photo, showing the picture in the box.
-- [ ] `MachineDialog` allows editing the equipment name and selecting, changing, or removing the machine photo (via camera or gallery).
+- [ ] `MachineDialog` allows editing the equipment name, selecting or changing the machine photo (via camera or gallery), and removing the photo via a red `×` icon button (styled like the add FAB) partially overlaying the bottom-right corner of the image rather than a text link.
 - [ ] Saving persists both the updated name and photo, immediately updating the detail screen; canceling discards changes.
 - [ ] Saving an empty name is rejected with a validation message.
 

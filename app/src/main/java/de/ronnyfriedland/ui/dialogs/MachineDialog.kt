@@ -17,9 +17,14 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import de.ronnyfriedland.data.ImageStorage
 import de.ronnyfriedland.ui.theme.*
 import de.ronnyfriedland.ui.util.localized
@@ -64,6 +69,7 @@ fun MachineDialog(
 
     val preview = remember(imagePath) { ImageStorage.loadImageBitmap(imagePath) }
     val titleKey = if (initialName.isNotBlank()) "edit_machine" else "add_machine"
+    val removeImageDescription = localized(context, "remove_image")
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -82,17 +88,45 @@ fun MachineDialog(
                 )
                 Text(localized(context, "own_image"), color = Muted)
                 if (preview != null) {
-                    Image(
-                        preview.asImageBitmap(),
-                        contentDescription = localized(context, "own_image"),
+                    val aspectRatio = remember(preview) {
+                        val ratio = if (preview.height > 0) preview.width.toFloat() / preview.height.toFloat() else 1f
+                        ratio.coerceIn(0.45f, 3f)
+                    }
+                    Box(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(130.dp)
-                            .combinedClickable(
-                                onClick = { launchAndroidImageChooser() },
-                                onLongClick = { launchAndroidImageChooser() }
+                            .padding(bottom = 12.dp)
+                            .height(130.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Box(
+                            modifier = Modifier.aspectRatio(aspectRatio)
+                        ) {
+                            Image(
+                                preview.asImageBitmap(),
+                                contentDescription = localized(context, "own_image"),
+                                contentScale = ContentScale.Crop,
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .clip(RoundedCornerShape(12.dp))
+                                    .combinedClickable(
+                                        onClick = { launchAndroidImageChooser() },
+                                        onLongClick = { launchAndroidImageChooser() }
+                                    )
                             )
-                    )
+                            SmallFloatingActionButton(
+                                onClick = { imagePath = "" },
+                                containerColor = Color(0xFFB3261E),
+                                contentColor = Color.White,
+                                modifier = Modifier
+                                    .align(Alignment.BottomEnd)
+                                    .offset(x = 16.dp, y = 16.dp)
+                                    .semantics { contentDescription = removeImageDescription }
+                            ) {
+                                Text("×", fontSize = 22.sp)
+                            }
+                        }
+                    }
                 } else {
                     Box(
                         Modifier
@@ -103,11 +137,6 @@ fun MachineDialog(
                         contentAlignment = Alignment.Center
                     ) {
                         Text("＋  ${localized(context, "upload_image")}", color = TextMain)
-                    }
-                }
-                if (imagePath.isNotBlank()) {
-                    TextButton(onClick = { imagePath = "" }) {
-                        Text(localized(context, "remove_image"), color = Muted)
                     }
                 }
             }

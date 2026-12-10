@@ -28,7 +28,7 @@ The user creates a new workout machine by entering a name and optionally selecti
    - System opens a unified chooser offering Camera (`IMAGE_CAPTURE`) and Gallery (`ACTION_GET_CONTENT` with `image/*`).
    - The user selects a picture or takes a photo.
    - `ImageStorage` saves the photo to internal app storage and returns the local file path.
-   - The dialog displays the image thumbnail and shows a "Remove image" button.
+   - The dialog displays the image thumbnail with a red `×` icon button (styled like the add FAB) partially overlaying the bottom-right corner of the image.
 5. The user taps "Save".
 6. The system validates the input:
    - If the name is blank, displays an error message (`please_name`).
@@ -40,7 +40,7 @@ The user creates a new workout machine by entering a name and optionally selecti
 ## 5. Alternative & Exception Flows
 - **User Cancels:** The user taps "Cancel" or outside the dialog. No changes are saved.
 - **Empty Name Submission:** If the name is empty or consists only of whitespace, the text field indicates an error state and saving is blocked.
-- **Image Removal:** The user taps "Remove image". The internal file path is reset to empty string, and the placeholder is restored.
+- **Image Removal:** The user taps the red `×` icon button partially overlaying the bottom-right corner of the image. The internal file path is reset to empty string, and the placeholder is restored. No separate text link is shown.
 - **Camera/Gallery Aborted:** If the user cancels the picker, the existing selection remains unchanged.
 
 ---
