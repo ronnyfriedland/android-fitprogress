@@ -36,6 +36,7 @@ import de.ronnyfriedland.ui.theme.Muted
 import de.ronnyfriedland.ui.theme.Surface
 import de.ronnyfriedland.ui.theme.Surface2
 import de.ronnyfriedland.ui.theme.TextMain
+import de.ronnyfriedland.ui.util.formatDate
 import de.ronnyfriedland.ui.util.localized
 import de.ronnyfriedland.ui.util.parseDate
 import kotlin.math.abs
@@ -259,7 +260,7 @@ fun ChartCard(entries: List<Entry>) {
                     val activePoint = points[activeIndex]
                     val activeColor = dayColors[activeIndex]
                     val textLayout = textMeasurer.measure(
-                        text = dailyPoints[activeIndex].date,
+                        text = formatDate(dailyPoints[activeIndex].date),
                         style = TextStyle(
                             color = TextMain,
                             fontSize = 11.sp,

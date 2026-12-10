@@ -37,7 +37,7 @@ The user toggles a visual area chart on the detail screen to observe recent perf
          - Circular point markers at each day's coordinate in that day's weight-shaded color.
          - For a single day (`n == 1`), renders a flat horizontal area across the chart width with a centered point marker.
        - **Interactive Date Tooltip:**
-         - Hovering (pointer move/enter) or tapping/scrubbing near a data point highlights that point, draws a vertical guide line to the baseline, and displays a tooltip above the point showing that day's date (`dd.MM.yyyy`).
+         - Hovering (pointer move/enter) or tapping/scrubbing near a data point highlights that point, draws a vertical guide line to the baseline, and displays a tooltip above the point showing that day's date formatted for the active locale (`MM/dd/yyyy` for English, `dd.MM.yyyy` for German/Spanish).
          - Moving the pointer away, exiting the canvas, or tapping outside any point dismisses the tooltip.
 4. The user can tap the toggle button again to collapse the chart and free up vertical screen space.
 

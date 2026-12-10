@@ -19,7 +19,7 @@ The user logs a completed exercise set on the currently selected machine, record
 1. The user taps the `+` Floating Action Button on the detail screen.
 2. The system opens `EntryDialog` with:
    - Title: `entry_title` ("Training entry").
-   - Static date line: Prefilled with current system date in `dd.MM.yyyy` format.
+   - Static date line: Prefilled with current system date formatted for the active locale (`MM/dd/yyyy` for English, `dd.MM.yyyy` for German/Spanish), while stored internally in `dd.MM.yyyy` format.
    - Outlined text field for **Weight (kg)** with decimal numeric keyboard.
    - Outlined text field for **Repetitions** with integer numeric keyboard.
    - Outlined text field for **Rounds** with integer numeric keyboard (optional, defaults to 1).

@@ -4,8 +4,11 @@ import android.content.Context
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import java.text.SimpleDateFormat
+import java.util.Date
 import java.util.Locale
 import java.util.Properties
+
+private const val STORAGE_DATE_PATTERN = "dd.MM.yyyy"
 
 /**
  * Resolves localized strings from assets (i18n_<lang>.properties)
@@ -32,11 +35,28 @@ fun localized(context: Context, key: String): String {
     return properties.getProperty(key) ?: key
 }
 
+/** Returns today's date formatted in the canonical storage format (dd.MM.yyyy). */
+fun currentStorageDate(): String = SimpleDateFormat(STORAGE_DATE_PATTERN, Locale.ROOT).format(Date())
+
 /** Parses a dd.MM.yyyy date string into epoch milliseconds. */
 fun parseDate(date: String): Long = try {
-    SimpleDateFormat("dd.MM.yyyy", Locale.GERMANY).parse(date)?.time ?: 0L
+    SimpleDateFormat(STORAGE_DATE_PATTERN, Locale.ROOT).apply { isLenient = false }.parse(date)?.time ?: 0L
 } catch (_: Exception) {
     0L
+}
+
+/** Formats a stored dd.MM.yyyy date string for display according to the active locale. */
+fun formatDate(date: String, locale: Locale = Locale.getDefault()): String {
+    val parsed = try {
+        SimpleDateFormat(STORAGE_DATE_PATTERN, Locale.ROOT).apply { isLenient = false }.parse(date)
+    } catch (_: Exception) {
+        null
+    } ?: return date
+    val pattern = when (locale.language.lowercase(Locale.ROOT)) {
+        "de", "es" -> "dd.MM.yyyy"
+        else -> "MM/dd/yyyy"
+    }
+    return SimpleDateFormat(pattern, locale).format(parsed)
 }
 
 /** Formats a weight double with one decimal place, removing trailing zeros. */

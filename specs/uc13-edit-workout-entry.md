@@ -19,7 +19,7 @@ The user modifies an existing workout entry for the selected exercise machine. P
 1. The user long-presses (long clicks) on a workout entry card in the history list or on the latest entry summary card.
 2. The system opens `EntryDialog` with the same labels/texts as adding a new entry (`UC05`):
    - Title: `entry_title` ("Training entry" / "Trainingseintrag" / "Registro de entrenamiento").
-   - Static date line: Prefilled with the entry's original date in `dd.MM.yyyy` format.
+   - Static date line: Prefilled with the entry's original date formatted for the active locale (`MM/dd/yyyy` for English, `dd.MM.yyyy` for German/Spanish).
    - Outlined text field for **Weight (kg)**: Pre-filled with the existing entry's weight (e.g. `75.5`).
    - Outlined text field for **Repetitions**: Pre-filled with the existing entry's repetitions count (e.g. `12`).
    - Outlined text field for **Rounds**: Pre-filled with the existing entry's rounds count (e.g. `3`).

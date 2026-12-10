@@ -17,10 +17,10 @@ import de.ronnyfriedland.ui.theme.Muted
 import de.ronnyfriedland.ui.theme.Surface
 import de.ronnyfriedland.ui.theme.TextMain
 import de.ronnyfriedland.ui.theme.readableFieldColors
+import de.ronnyfriedland.ui.util.currentStorageDate
 import de.ronnyfriedland.ui.util.fmt
+import de.ronnyfriedland.ui.util.formatDate
 import de.ronnyfriedland.ui.util.localized
-import java.text.SimpleDateFormat
-import java.util.Date
 import java.util.Locale
 
 /** Dialog for recording a new training entry or editing an existing one. */
@@ -31,8 +31,9 @@ fun EntryDialog(
     onDismiss: () -> Unit,
     onSave: (Double, Int, Int) -> Unit
 ) {
-    val displayDate = remember(initialEntry) {
-        initialEntry?.date ?: SimpleDateFormat("dd.MM.yyyy", Locale.getDefault()).format(Date())
+    val locale = Locale.getDefault()
+    val displayDate = remember(initialEntry, locale) {
+        formatDate(initialEntry?.date ?: currentStorageDate(), locale)
     }
     var weight by remember(initialEntry) { mutableStateOf(initialEntry?.let { fmt(it.weight) } ?: "") }
     var reps by remember(initialEntry) { mutableStateOf(initialEntry?.reps?.toString() ?: "") }

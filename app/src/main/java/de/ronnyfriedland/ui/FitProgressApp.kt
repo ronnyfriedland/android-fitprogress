@@ -30,10 +30,8 @@ import de.ronnyfriedland.ui.theme.FitProgressTheme
 import de.ronnyfriedland.ui.theme.Muted
 import de.ronnyfriedland.ui.theme.Surface
 import de.ronnyfriedland.ui.theme.TextMain
+import de.ronnyfriedland.ui.util.currentStorageDate
 import de.ronnyfriedland.ui.util.localized
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
 
 /** Root composable managing global machine state, dialogs, and navigation. */
 @Composable
@@ -67,7 +65,7 @@ fun FitProgressApp(
                         machines = machines,
                         getLatestEntry = { machineId -> entryRepository.getLatestEntry(machineId) },
                         trainedToday = { machineId ->
-                            val today = SimpleDateFormat("dd.MM.yyyy", Locale.getDefault()).format(Date())
+                            val today = currentStorageDate()
                             entryRepository.getEntries(machineId).any { it.date == today }
                         },
                         onOpen = { selectedId = it },
@@ -155,7 +153,7 @@ fun FitProgressApp(
                 val updatedEntry = editing.copy(weight = weight, reps = reps, rounds = rounds)
                 entriesForSelected = entryRepository.updateEntry(selected.id, editing, updatedEntry)
             } else {
-                val date = SimpleDateFormat("dd.MM.yyyy", Locale.getDefault()).format(Date())
+                val date = currentStorageDate()
                 entriesForSelected = entryRepository.addEntry(selected.id, Entry(date, weight, reps, rounds))
             }
             showEntryDialog = false

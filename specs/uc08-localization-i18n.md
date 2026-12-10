@@ -34,6 +34,8 @@ All translation files maintain a matching set of keys:
 - Chart: `chart_title`, `chart_weight`, `chart_reps`
 - Prompts & Validation: `no_machines`, `add_first`, `no_entries`, `no_training_data`, `entries_here`, `please_name`, `delete_machine_title`, `delete_machine_message`
 
+- Dates are stored canonically in `dd.MM.yyyy` format and formatted for display via `formatDate` (`MM/dd/yyyy` for English/fallback, `dd.MM.yyyy` for German and Spanish).
+
 ---
 
 ## 5. Acceptance Criteria
@@ -41,3 +43,4 @@ All translation files maintain a matching set of keys:
 - [ ] Switching system language dynamically updates UI strings.
 - [ ] Any unsupported language automatically resolves to English.
 - [ ] Format specifiers (e.g. `%1$d`, `%1$s`) work correctly with `String.format(locale, ...)`.
+- [ ] Dates render in `MM/dd/yyyy` format for English and `dd.MM.yyyy` format for German/Spanish.

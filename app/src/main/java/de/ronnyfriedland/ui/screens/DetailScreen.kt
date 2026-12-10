@@ -38,6 +38,7 @@ import de.ronnyfriedland.ui.dialogs.MachineDialog
 import de.ronnyfriedland.ui.theme.*
 import de.ronnyfriedland.ui.theme.readableFieldColors
 import de.ronnyfriedland.ui.util.fmt
+import de.ronnyfriedland.ui.util.formatDate
 import de.ronnyfriedland.ui.util.localized
 import de.ronnyfriedland.ui.util.parseDate
 
@@ -145,7 +146,7 @@ fun DetailScreen(
                         Column(Modifier.padding(18.dp)) {
                             Text(localized(context, "last_entry"), color = Muted, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
                             if (latest != null) {
-                                Text(latest.date, color = Muted, fontSize = 13.sp)
+                                Text(formatDate(latest.date), color = Muted, fontSize = 13.sp)
                                 Row(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(30.dp)) {
                                     Metric(localized(context, "weight"), "${fmt(latest.weight)} kg")
                                     Metric(localized(context, "repetitions"), "${latest.reps} ${localized(context, "reps_unit")} × ${latest.rounds} ${localized(context, "rounds_unit")}")
@@ -216,7 +217,7 @@ fun DetailScreen(
                         ) {
                             Row(Modifier.fillMaxWidth().padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
                                 Column(Modifier.weight(1f)) {
-                                    Text(entry.date, color = TextMain, fontWeight = FontWeight.SemiBold)
+                                    Text(formatDate(entry.date), color = TextMain, fontWeight = FontWeight.SemiBold)
                                     Text("${fmt(entry.weight)} kg", color = Color(0xFF8BC6A0), fontSize = 13.sp)
                                 }
                                 Text("${entry.reps} ${localized(context, "reps_unit")} × ${entry.rounds} ${localized(context, "rounds_unit")}", color = TextMain, fontWeight = FontWeight.Bold)
