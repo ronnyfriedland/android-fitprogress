@@ -1,7 +1,7 @@
 # UC07: Progress Chart
 
 ## 1. Description
-The user toggles a visual bar chart on the detail screen to observe recent performance trends. The chart renders a single vertical bar per day, where the value is the total training volume computed as `weight × reps × rounds` summed over all entries of that day. Bars are dynamically scaled relative to the maximum value in the viewed window.
+The user toggles a visual area chart on the detail screen to observe recent performance trends. The chart renders one data point per training day connected as a filled area graph, where the vertical height represents the total daily training volume computed as `weight × reps × rounds` summed over all entries of that day. Both height and color intensity are dynamically scaled within the viewed window: higher daily volumes produce taller points, and higher daily weights produce darker shades of green for that day.
 
 ---
 
@@ -21,23 +21,34 @@ The user toggles a visual bar chart on the detail screen to observe recent perfo
    - If chart is visible: displays localized text `hide_chart` ("Hide chart").
 2. The user taps the button to toggle chart visibility.
 3. When shown:
-   - The system retrieves the workout entries, sorts them chronologically (oldest to newest), and selects the **last 10 entries** (`takeLast(10)`).
-   - For each entry, the daily value is computed as `weight × reps × rounds` (see `UC05`).
-   - Entries sharing the same date are aggregated into a single value per day (summed).
+   - The system retrieves the workout entries, sorts them chronologically (oldest to newest), groups entries sharing the same date, and selects up to the **last 10 training days** (`takeLast(10)`).
+   - For each day:
+     - Daily volume is computed as `weight × reps × rounds` summed over all entries of that day (see `UC05`).
+     - Daily weight is computed as the maximum `weight` across all entries of that day.
    - Renders `ChartCard`:
      - Card title: localized `chart_title`.
-     - **Canvas View:**
-       - Computes `maxValue = max(daily volume)` to scale bar heights up to 78% of the canvas height.
-       - Renders one bar per day, ordered chronologically from left to right.
-     - Footnote: localized `chart_scale_note` explaining relative normalization.
+     - **Canvas View (Area Chart):**
+       - Computes `maxVolume = max(daily volume)` to scale each day's vertical height up to 72% of the canvas height from the bottom baseline.
+       - Computes `minWeight` and `maxWeight` across the displayed days to normalize each day's weight to `[0, 1]`.
+       - Maps each day's normalized weight to a green color gradient from light green (`#8BC6A0`) for the lowest weight to dark green (`#1E5C3B`) for the highest weight (higher weight = darker shade). When `minWeight == maxWeight`, `#8BC6A0` is used.
+       - Orders days chronologically from left to right and renders:
+         - A filled area under the graph line using a horizontal gradient of the per-day weight colors (semi-transparent).
+         - A continuous stroke line connecting the daily points using the corresponding horizontal gradient of per-day weight colors.
+         - Circular point markers at each day's coordinate in that day's weight-shaded color.
+         - For a single day (`n == 1`), renders a flat horizontal area across the chart width with a centered point marker.
+       - **Interactive Date Tooltip:**
+         - Hovering (pointer move/enter) or tapping/scrubbing near a data point highlights that point, draws a vertical guide line to the baseline, and displays a tooltip above the point showing that day's date (`dd.MM.yyyy`).
+         - Moving the pointer away, exiting the canvas, or tapping outside any point dismisses the tooltip.
 4. The user can tap the toggle button again to collapse the chart and free up vertical screen space.
 
 ---
 
 ## 5. Acceptance Criteria
 - [ ] Chart toggle button text updates dynamically between show and hide states.
-- [ ] Chart displays up to the last 10 entries, aggregated to one bar per day.
-- [ ] Each bar's value equals `weight × reps × rounds` (summed per day when multiple entries exist).
-- [ ] Bars are scaled relative to the maximum daily value in the displayed window.
-- [ ] Days are ordered chronologically from left to right.
+- [ ] Chart displays up to the last 10 training days as an area chart (no bar chart), ordered chronologically from left to right.
+- [ ] Each day's vertical value equals `weight × reps × rounds` (summed per day when multiple entries exist), scaled relative to the maximum daily volume in the displayed window.
+- [ ] The color of the graph for each day becomes progressively darker as the day's weight increases, interpolated from light green (`#8BC6A0`) to dark green (`#1E5C3B`).
+- [ ] Both the filled area and the top line/markers reflect the per-day weight shading.
+- [ ] No explanatory scale note text is rendered underneath the chart canvas.
+- [ ] Hovering or tapping a data point shows a tooltip with the point's date and highlights the point.
 - [ ] Single-series legend/label reflects the volume metric (localized keys updated accordingly).

@@ -27,7 +27,7 @@ The application follows clean architectural separation between Domain Models, Da
 | [UC04: Machine Details](uc04-machine-details.md) | Workout Tracking | Equipment detail view with photo viewer, latest metrics (incl. rounds), and chronological history. |
 | [UC05: Add Workout Entry](uc05-add-workout-entry.md) | Workout Tracking | Logging workout set with weight, repetitions, and rounds validation. |
 | [UC06: Delete Workout Entry](uc06-delete-workout-entry.md) | Workout Tracking | Gesture-based swipe-to-reveal removal of single entries. |
-| [UC07: Progress Chart](uc07-progress-chart.md) | Visual Analytics | Single daily volume bar (weight × reps × rounds), last 10 entries. |
+| [UC07: Progress Chart](uc07-progress-chart.md) | Visual Analytics | Daily volume area chart (weight × reps × rounds) with weight-shaded color intensity, last 10 days. |
 | [UC08: Localization & i18n](uc08-localization-i18n.md) | Core Services | Locale detection for DE, EN, ES with automatic English fallback. |
 | [UC09: Data Persistence](uc09-data-persistence.md) | Core Services | Repository pattern, SharedPreferences JSON, and data migration. |
 | [UC10: Image Storage](uc10-image-storage.md) | Core Services | Internal file system image saving, URI stream copy, and decoding. |

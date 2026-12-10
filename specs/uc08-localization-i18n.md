@@ -31,7 +31,7 @@ All translation files maintain a matching set of keys:
 - Navigation & Headers: `your_training`, `machines_count`, `back`, `last_entry`, `history`, `entry_title`, `splash_tagline`
 - Labels & Fields: `weight`, `repetitions`, `date`, `weight_kg`, `reps`, `reps_unit`, `machine_name`, `own_image`
 - Actions: `upload_image`, `remove_image`, `save`, `cancel`, `delete`, `yes`, `no`, `show_chart`, `hide_chart`
-- Chart: `chart_title`, `chart_weight`, `chart_reps`, `chart_scale_note`
+- Chart: `chart_title`, `chart_weight`, `chart_reps`
 - Prompts & Validation: `no_machines`, `add_first`, `no_entries`, `no_training_data`, `entries_here`, `please_name`, `delete_machine_title`, `delete_machine_message`
 
 ---
