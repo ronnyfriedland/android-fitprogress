@@ -96,14 +96,15 @@ class SharedPreferencesEntryRepository(context: Context) : EntryRepository {
     private fun saveEntries(machineId: Long, entries: List<Entry>) {
         val array = JSONArray()
         entries.forEach { e ->
-            array.put(
-                JSONObject()
-                    .put("date", e.date)
-                    .put("weight", e.weight)
-                    .put("reps", e.reps)
-                    .put("rounds", e.rounds)
-                    .put("timestamp", e.timestamp)
-            )
+            val obj = JSONObject()
+                .put("date", e.date)
+                .put("reps", e.reps)
+                .put("rounds", e.rounds)
+                .put("timestamp", e.timestamp)
+            if (e.weight != null) {
+                obj.put("weight", e.weight)
+            }
+            array.put(obj)
         }
         prefs.edit {
             putString(keyForMachine(machineId), array.toString())
@@ -116,7 +117,7 @@ class SharedPreferencesEntryRepository(context: Context) : EntryRepository {
             (0 until array.length()).map { i ->
                 val obj = array.getJSONObject(i)
                 val date = obj.optString("date")
-                val weight = obj.optDouble("weight")
+                val weight = if (obj.has("weight") && !obj.isNull("weight")) obj.optDouble("weight") else null
                 val reps = obj.optInt("reps")
                 val rounds = obj.optInt("rounds", 1).coerceAtLeast(1)
                 val timestamp = if (obj.has("timestamp")) {
@@ -142,7 +143,7 @@ class SharedPreferencesEntryRepository(context: Context) : EntryRepository {
                     return (0 until arr.length()).map { j ->
                         val e = arr.getJSONObject(j)
                         val date = e.optString("date")
-                        val weight = e.optDouble("weight")
+                        val weight = if (e.has("weight") && !e.isNull("weight")) e.optDouble("weight") else null
                         val reps = e.optInt("reps")
                         val rounds = e.optInt("rounds", 1).coerceAtLeast(1)
                         val timestamp = if (e.has("timestamp")) {

@@ -106,15 +106,24 @@ private fun findHoveredPointIndex(
 @Composable
 fun ChartCard(entries: List<Entry>) {
     val context = LocalContext.current
-    val dailyPoints = entries
-        .sortedWith(compareBy<Entry> { parseDate(it.date) }.thenBy { it.timestamp })
+    val sortedEntries = entries.sortedWith(compareBy<Entry> { parseDate(it.date) }.thenBy { it.timestamp })
+    val hasAnyWeight = sortedEntries.any { it.weight != null }
+    val dailyPoints = sortedEntries
         .groupBy { it.date }
         .map { (date, dayEntries) ->
-            DailyChartPoint(
-                date = date,
-                volume = dayEntries.sumOf { it.weight * it.reps * it.rounds },
-                maxWeight = dayEntries.maxOf { it.weight },
-            )
+            if (hasAnyWeight) {
+                DailyChartPoint(
+                    date = date,
+                    volume = dayEntries.sumOf { (it.weight ?: 0.0) * it.reps * it.rounds },
+                    maxWeight = dayEntries.maxOf { it.weight ?: 0.0 },
+                )
+            } else {
+                DailyChartPoint(
+                    date = date,
+                    volume = dayEntries.sumOf { it.reps.toDouble() * it.rounds },
+                    maxWeight = 0.0,
+                )
+            }
         }
         .takeLast(10)
 

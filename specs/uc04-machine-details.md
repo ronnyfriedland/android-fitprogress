@@ -27,12 +27,12 @@ The user views the comprehensive detail view of a selected machine. Navigation b
    - **Latest Performance Card:**
      - Header: `last_entry`.
      - Date and metrics of the most recent workout set (when multiple entries exist on the same date, the last recorded entry is displayed).
-     - Metrics: Two large figures showing `weight` (with "kg") and `repetitions` displayed together with `rounds` (e.g. `"12 reps × 3 rounds"`).
+     - Metrics: Two large figures showing `weight` (with "kg", or `–` when the entry has no weight) and `repetitions` displayed together with `rounds` (e.g. `"12 reps × 3 rounds"`).
      - If no entries exist: Displays `no_training_data`.
    - **Chart Toggle Button:** Allows displaying or hiding the visual progress chart (`UC07`).
    - **History Section:**
      - Header: `history`.
-     - Reverse-chronological list of workout entries showing date, weight in kg, and repetitions together with rounds. Entries on the same date are ordered with the most recent entry on top.
+     - Reverse-chronological list of workout entries showing date, weight in kg (or `–` when absent), and repetitions together with rounds. Entries on the same date are ordered with the most recent entry on top.
      - If no entries exist: Displays placeholder text (`entries_here`).
 4. The user can tap the Floating Action Button (`+`) to add a new workout entry (`UC05`).
 5. The user can long-press the latest entry card or any history row to edit the entry (`UC13`).

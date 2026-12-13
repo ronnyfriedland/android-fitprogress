@@ -26,7 +26,7 @@ The user views the main dashboard containing all registered gym machines / equip
    - A `MachineTile` is displayed showing:
      - Machine image if present; otherwise a styled initial letter box.
      - Machine name (single line, ellipsized on overflow).
-     - Latest workout metrics: `"{weight} kg · {reps} {reps_unit} × {rounds} {rounds_unit}"` (or `no_entries` placeholder).
+     - Latest workout metrics: `"{weight} kg · {reps} {reps_unit} × {rounds} {rounds_unit}"` (the weight part is omitted when the latest entry has no weight; `no_entries` placeholder when no entries exist).
     - A checkmark badge (`CheckIcon`, Canvas-drawn, accent green `0xFF8BC6A0`) in the top-end corner when the machine has at least one entry dated today.
 5. The user taps a tile to open the detail view (`UC04`).
 6. The user long-presses a tile to initiate machine deletion (`UC03`).

@@ -29,13 +29,13 @@ fun EntryDialog(
     context: Context,
     initialEntry: Entry? = null,
     onDismiss: () -> Unit,
-    onSave: (Double, Int, Int) -> Unit
+    onSave: (Double?, Int, Int) -> Unit
 ) {
     val locale = Locale.getDefault()
     val displayDate = remember(initialEntry, locale) {
         formatDate(initialEntry?.date ?: currentStorageDate(), locale)
     }
-    var weight by remember(initialEntry) { mutableStateOf(initialEntry?.let { fmt(it.weight) } ?: "") }
+    var weight by remember(initialEntry) { mutableStateOf(initialEntry?.weight?.let { fmt(it) } ?: "") }
     var reps by remember(initialEntry) { mutableStateOf(initialEntry?.reps?.toString() ?: "") }
     var rounds by remember(initialEntry) { mutableStateOf(initialEntry?.rounds?.toString() ?: "") }
     var weightError by remember { mutableStateOf(false) }
@@ -107,10 +107,10 @@ fun EntryDialog(
         },
         confirmButton = {
             TextButton(onClick = {
-                val w = weight.replace(',', '.').toDoubleOrNull()
+                val w = weight.replace(',', '.').trim().takeIf { it.isNotEmpty() }?.toDoubleOrNull()
                 val r = reps.toIntOrNull()
                 val ro = rounds.toIntOrNull()
-                val isWeightValid = w != null && w >= 0
+                val isWeightValid = weight.isBlank() || (w != null && w >= 0)
                 val isRepsValid = r != null && r >= 0
                 val isRoundsValid = rounds.isBlank() || (ro != null && ro >= 1)
 
@@ -118,7 +118,7 @@ fun EntryDialog(
                 repsError = !isRepsValid
                 roundsError = !isRoundsValid
 
-                if (w != null && w >= 0 && r != null && r >= 0 && isRoundsValid) {
+                if (isWeightValid && r != null && r >= 0 && isRoundsValid) {
                     onSave(w, r, (ro ?: 1).coerceAtLeast(1))
                 }
             }) {

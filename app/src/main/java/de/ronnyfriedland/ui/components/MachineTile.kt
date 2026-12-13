@@ -59,7 +59,7 @@ fun MachineTile(
             Text(machine.name, color = TextMain, fontWeight = FontWeight.SemiBold, maxLines = 1)
             if (latestEntry != null) {
                 Text(
-                    "${fmt(latestEntry.weight)} kg · ${latestEntry.reps} ${localized(context, "reps_unit")} × ${latestEntry.rounds} ${localized(context, "rounds_unit")}",
+                    "${latestEntry.weight?.let { "${fmt(it)} kg · " } ?: ""}${latestEntry.reps} ${localized(context, "reps_unit")} × ${latestEntry.rounds} ${localized(context, "rounds_unit")}",
                     color = Color(0xFF8BC6A0),
                     fontSize = 13.sp
                 )

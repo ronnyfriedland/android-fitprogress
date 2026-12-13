@@ -35,7 +35,7 @@ interface EntryRepository {
 ```
 - Implementation: `SharedPreferencesEntryRepository`
 - Storage Key: `"entries_{machineId}"` in private preference file `"fitprogress"`
-- Serialized JSON Structure: `[{"date": "14.11.2026", "weight": 82.5, "reps": 10, "rounds": 1, "timestamp": 1700000000000}]`
+- Serialized JSON Structure: `[{"date": "14.11.2026", "weight": 82.5, "reps": 10, "rounds": 1, "timestamp": 1700000000000}]` — the `weight` key is omitted when the entry has no weight.
 
 ---
 

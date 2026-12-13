@@ -148,7 +148,7 @@ fun DetailScreen(
                             if (latest != null) {
                                 Text(formatDate(latest.date), color = Muted, fontSize = 13.sp)
                                 Row(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(30.dp)) {
-                                    Metric(localized(context, "weight"), "${fmt(latest.weight)} kg")
+                                    Metric(localized(context, "weight"), latest.weight?.let { "${fmt(it)} kg" } ?: "–")
                                     Metric(localized(context, "repetitions"), "${latest.reps} ${localized(context, "reps_unit")} × ${latest.rounds} ${localized(context, "rounds_unit")}")
                                 }
                             } else {
@@ -218,7 +218,7 @@ fun DetailScreen(
                             Row(Modifier.fillMaxWidth().padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
                                 Column(Modifier.weight(1f)) {
                                     Text(formatDate(entry.date), color = TextMain, fontWeight = FontWeight.SemiBold)
-                                    Text("${fmt(entry.weight)} kg", color = Color(0xFF8BC6A0), fontSize = 13.sp)
+                                    Text(entry.weight?.let { "${fmt(it)} kg" } ?: "–", color = Color(0xFF8BC6A0), fontSize = 13.sp)
                                 }
                                 Text("${entry.reps} ${localized(context, "reps_unit")} × ${entry.rounds} ${localized(context, "rounds_unit")}", color = TextMain, fontWeight = FontWeight.Bold)
                             }
