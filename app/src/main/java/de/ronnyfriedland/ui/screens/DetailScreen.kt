@@ -42,6 +42,14 @@ import de.ronnyfriedland.ui.util.formatDate
 import de.ronnyfriedland.ui.util.localized
 import de.ronnyfriedland.ui.util.parseDate
 
+/** Formats weight, reps, and rounds for display. */
+@Composable
+private fun formatEntryStats(context: android.content.Context, entry: Entry): String {
+    val weightText = entry.weight?.let { "${fmt(it)} kg" } ?: "–"
+    val repsText = "${entry.reps} ${localized(context, "reps_unit")} × ${entry.rounds} ${localized(context, "rounds_unit")}"
+    return "$weightText  $repsText"
+}
+
 /** Detail screen for a machine showing latest entry, progress chart, and history list. */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -59,7 +67,7 @@ fun DetailScreen(
     val context = LocalContext.current
     var showImageFullscreen by remember { mutableStateOf(false) }
     var showEditMachineDialog by remember { mutableStateOf(false) }
-    val machineImage = remember(machine.image) { ImageStorage.loadImageBitmap(machine.image) }
+    val imageBitmap = remember(machine.image) { ImageStorage.loadImageBitmap(machine.image) }
 
     // Android standard back gesture handling (edge swipe / predictive back)
     BackHandler(onBack = onBack)
@@ -86,18 +94,18 @@ fun DetailScreen(
                     Modifier
                         .fillMaxWidth()
                         .pointerInput(Unit) {
-                            var dragX = 0f
+                            var dragDistance = 0f
                             detectHorizontalDragGestures(
                                 onHorizontalDrag = { _, amount ->
-                                    dragX += amount
+                                    dragDistance += amount
                                 },
                                 onDragEnd = {
-                                    if (dragX > 70f) {
+                                    if (dragDistance > 70f) {
                                         onBack()
                                     }
-                                    dragX = 0f
+                                    dragDistance = 0f
                                 },
-                                onDragCancel = { dragX = 0f }
+                                onDragCancel = { dragDistance = 0f }
                             )
                         }
                 ) {
@@ -109,9 +117,9 @@ fun DetailScreen(
                         fontWeight = FontWeight.Bold,
                         modifier = Modifier.combinedClickable(onClick = {}, onLongClick = { showEditMachineDialog = true })
                     )
-                    if (machineImage != null) {
+                    if (imageBitmap != null) {
                         Image(
-                            machineImage.asImageBitmap(),
+                            imageBitmap.asImageBitmap(),
                             contentDescription = machine.name,
                             contentScale = ContentScale.Crop,
                             modifier = Modifier
@@ -124,17 +132,17 @@ fun DetailScreen(
                                 )
                         )
                     }
-                    val latest = entries.firstOrNull()
+                    val latestEntry = entries.firstOrNull()
                     Card(
                         Modifier
                             .fillMaxWidth()
                             .padding(top = 16.dp)
                             .clip(RoundedCornerShape(18.dp))
                             .then(
-                                if (latest != null) {
+                                if (latestEntry != null) {
                                     Modifier.combinedClickable(
                                         onClick = {},
-                                        onLongClick = { onEditEntry(latest) }
+                                        onLongClick = { onEditEntry(latestEntry) }
                                     )
                                 } else {
                                     Modifier
@@ -145,11 +153,11 @@ fun DetailScreen(
                     ) {
                         Column(Modifier.padding(18.dp)) {
                             Text(localized(context, "last_entry"), color = Muted, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
-                            if (latest != null) {
-                                Text(formatDate(latest.date), color = Muted, fontSize = 13.sp)
+                            if (latestEntry != null) {
+                                Text(formatDate(latestEntry.date), color = Muted, fontSize = 13.sp)
                                 Row(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(30.dp)) {
-                                    Metric(localized(context, "weight"), latest.weight?.let { "${fmt(it)} kg" } ?: "–")
-                                    Metric(localized(context, "repetitions"), "${latest.reps} ${localized(context, "reps_unit")} × ${latest.rounds} ${localized(context, "rounds_unit")}")
+                                    Metric(localized(context, "weight"), latestEntry.weight?.let { "${fmt(it)} kg" } ?: "–")
+                                    Metric(localized(context, "repetitions"), "${latestEntry.reps} ${localized(context, "reps_unit")} × ${latestEntry.rounds} ${localized(context, "rounds_unit")}")
                                 }
                             } else {
                                 Text(localized(context, "no_training_data"), color = Muted, modifier = Modifier.padding(top = 8.dp))
@@ -190,7 +198,7 @@ fun DetailScreen(
                     items = entries.sortedWith(compareByDescending<Entry> { parseDate(it.date) }.thenByDescending { it.timestamp }),
                     key = { "${it.timestamp}_${it.date}_${it.weight}_${it.reps}_${it.rounds}" }
                 ) { entry ->
-                    var revealDelete by remember(entry) { mutableStateOf(false) }
+                    var showDeleteButton by remember(entry) { mutableStateOf(false) }
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         // Swipeable entry card: drag left to reveal delete button, long-press to edit
                         Card(
@@ -202,14 +210,14 @@ fun DetailScreen(
                                     onLongClick = { onEditEntry(entry) }
                                 )
                                 .pointerInput(entry) {
-                                    var drag = 0f
+                                    var dragDistance = 0f
                                     detectHorizontalDragGestures(
                                         onHorizontalDrag = { _, amount ->
-                                            drag += amount
-                                            if (drag < -35f) revealDelete = true
-                                            if (drag > 35f) revealDelete = false
+                                            dragDistance += amount
+                                            if (dragDistance < -35f) showDeleteButton = true
+                                            if (dragDistance > 35f) showDeleteButton = false
                                         },
-                                        onDragEnd = { drag = 0f }
+                                        onDragEnd = { dragDistance = 0f }
                                     )
                                 },
                             colors = CardDefaults.cardColors(containerColor = Surface),
@@ -223,7 +231,7 @@ fun DetailScreen(
                                 Text("${entry.reps} ${localized(context, "reps_unit")} × ${entry.rounds} ${localized(context, "rounds_unit")}", color = TextMain, fontWeight = FontWeight.Bold)
                             }
                         }
-                        if (revealDelete) {
+                        if (showDeleteButton) {
                             Spacer(Modifier.width(8.dp))
                             Surface(
                                 color = Color(0xFFB3261E),
@@ -258,7 +266,7 @@ fun DetailScreen(
     }
 
     // Fullscreen image modal: tap anywhere to dismiss
-    if (showImageFullscreen && machineImage != null) {
+    if (showImageFullscreen && imageBitmap != null) {
         Dialog(
             onDismissRequest = { showImageFullscreen = false },
             properties = DialogProperties(usePlatformDefaultWidth = false)
@@ -271,7 +279,7 @@ fun DetailScreen(
                 contentAlignment = Alignment.Center
             ) {
                 Image(
-                    machineImage.asImageBitmap(),
+                    imageBitmap.asImageBitmap(),
                     contentDescription = machine.name,
                     contentScale = ContentScale.Fit,
                     modifier = Modifier.fillMaxSize()

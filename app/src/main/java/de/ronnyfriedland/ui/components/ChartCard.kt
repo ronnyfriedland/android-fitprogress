@@ -15,11 +15,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.input.pointer.PointerEventType
@@ -36,99 +34,110 @@ import de.ronnyfriedland.ui.theme.Muted
 import de.ronnyfriedland.ui.theme.Surface
 import de.ronnyfriedland.ui.theme.Surface2
 import de.ronnyfriedland.ui.theme.TextMain
-import de.ronnyfriedland.ui.util.formatDate
+import de.ronnyfriedland.ui.util.formatDateTime
 import de.ronnyfriedland.ui.util.localized
 import de.ronnyfriedland.ui.util.parseDate
-import kotlin.math.abs
-import kotlin.math.hypot
 
 private val ChartGreenLight = Color(0xFF8BC6A0)
 private val ChartGreenDark = Color(0xFF1E5C3B)
 private const val CHART_HEIGHT_FRACTION = 0.72f
 
 private data class DailyChartPoint(
-    val date: String,
+    val label: String,
     val volume: Double,
-    val maxWeight: Double,
+    val intensity: Double,
 )
 
-private fun computeChartPoints(
-    dailyPoints: List<DailyChartPoint>,
+private data class BarRect(
+    val centerX: Float,
+    val topY: Float,
+    val left: Float,
+    val right: Float,
+)
+
+private data class BarChartGeometry(
+    val bars: List<BarRect>,
+    val padX: Float,
+    val slotWidth: Float,
+    val baselineY: Float,
+)
+
+private fun computeBarRects(
+    chartPoints: List<DailyChartPoint>,
     width: Float,
     height: Float,
     padX: Float,
-): List<Offset> {
-    val n = dailyPoints.size
-    if (n == 0) return emptyList()
-    val maxV = dailyPoints.maxOf { it.volume }.toFloat().coerceAtLeast(1f)
+    maxBarWidthPx: Float,
+): BarChartGeometry {
+    val pointCount = chartPoints.size
+    if (pointCount == 0) return BarChartGeometry(emptyList(), padX, 0f, height)
+    val maxVolume = chartPoints.maxOf { it.volume }.toFloat().coerceAtLeast(1f)
     val usableWidth = (width - (2f * padX)).coerceAtLeast(1f)
     val usableHeight = height * CHART_HEIGHT_FRACTION
     val baselineY = height
+    val slotWidth = usableWidth / pointCount
+    val barWidth = (slotWidth * 0.6f).coerceAtMost(maxBarWidthPx)
 
-    if (n == 1) {
-        val h = usableHeight * (dailyPoints[0].volume.toFloat() / maxV)
-        return listOf(Offset(width / 2f, baselineY - h))
+    val bars = chartPoints.mapIndexed { i, point ->
+        val slotLeft = padX + slotWidth * i
+        val centerX = slotLeft + slotWidth / 2f
+        val barHeight = usableHeight * (point.volume.toFloat() / maxVolume)
+        val topY = baselineY - barHeight
+        BarRect(
+            centerX = centerX,
+            topY = topY,
+            left = centerX - barWidth / 2f,
+            right = centerX + barWidth / 2f,
+        )
     }
-
-    return dailyPoints.mapIndexed { i, point ->
-        val x = padX + (usableWidth * (i.toFloat() / (n - 1)))
-        val h = usableHeight * (point.volume.toFloat() / maxV)
-        Offset(x, baselineY - h)
-    }
+    return BarChartGeometry(bars, padX, slotWidth, baselineY)
 }
 
-private fun findHoveredPointIndex(
+private fun findHoveredBarIndex(
     position: Offset,
-    points: List<Offset>,
+    geometry: BarChartGeometry,
     hitRadiusPx: Float,
 ): Int? {
-    if (points.isEmpty()) return null
-    if (points.size == 1) {
-        return if (abs(position.y - points[0].y) <= hitRadiusPx) 0 else null
-    }
-    var closestIndex = -1
-    var closestDist = Float.MAX_VALUE
-    points.forEachIndexed { index, point ->
-        val dist = hypot(position.x - point.x, position.y - point.y)
-        if (dist < closestDist) {
-            closestDist = dist
-            closestIndex = index
-        }
-    }
-    return if (closestIndex >= 0 && closestDist <= hitRadiusPx) closestIndex else null
+    val bars = geometry.bars
+    if (bars.isEmpty() || geometry.slotWidth <= 0f) return null
+    val slotIndex = ((position.x - geometry.padX) / geometry.slotWidth).toInt()
+    if (slotIndex !in bars.indices) return null
+    val bar = bars[slotIndex]
+    val withinY = position.y >= bar.topY - hitRadiusPx &&
+        position.y <= geometry.baselineY + hitRadiusPx
+    return if (withinY) slotIndex else null
 }
 
 /**
- * Area chart visualizing daily training volume (weight × reps × rounds) for recent training days.
- * Higher daily weights are rendered in progressively darker green shades.
- * Hovering or tapping a data point shows a tooltip with the corresponding date.
+ * Area chart visualizing training volume (weight × reps × rounds) for recent entries.
+ * Higher weights are rendered in progressively darker green shades.
+ * Hovering or tapping a data point shows a tooltip with the corresponding date and time.
  */
 @Composable
 fun ChartCard(entries: List<Entry>) {
     val context = LocalContext.current
     val sortedEntries = entries.sortedWith(compareBy<Entry> { parseDate(it.date) }.thenBy { it.timestamp })
-    val hasAnyWeight = sortedEntries.any { it.weight != null }
-    val dailyPoints = sortedEntries
-        .groupBy { it.date }
-        .map { (date, dayEntries) ->
-            if (hasAnyWeight) {
-                DailyChartPoint(
-                    date = date,
-                    volume = dayEntries.sumOf { (it.weight ?: 0.0) * it.reps * it.rounds },
-                    maxWeight = dayEntries.maxOf { it.weight ?: 0.0 },
-                )
-            } else {
-                DailyChartPoint(
-                    date = date,
-                    volume = dayEntries.sumOf { it.reps.toDouble() * it.rounds },
-                    maxWeight = 0.0,
-                )
-            }
-        }
+    val useWeight = sortedEntries.any { it.weight != null }
+    val chartPoints = sortedEntries
         .takeLast(10)
+        .map { entry ->
+            val weight = entry.weight ?: 0.0
+            val reps = entry.reps.toDouble()
+            val rounds = entry.rounds.toDouble()
+            val volume = if (useWeight) weight * reps * rounds else reps * rounds
+            val intensity = if (useWeight) weight * reps / rounds else reps / rounds
+            DailyChartPoint(
+                label = formatDateTime(entry.date, entry.timestamp),
+                volume = volume,
+                intensity = intensity,
+            )
+        }
 
-    var hoveredIndex by remember(dailyPoints) { mutableStateOf<Int?>(null) }
+    var hoveredIndex by remember(chartPoints) { mutableStateOf<Int?>(null) }
     val textMeasurer = rememberTextMeasurer()
+    val padX = 6.dp.toPx()
+    val maxBarWidthPx = 48.dp.toPx()
+    val hitRadiusPx = 28.dp.toPx()
 
     Card(
         Modifier.fillMaxWidth().padding(top = 10.dp),
@@ -141,24 +150,23 @@ fun ChartCard(entries: List<Entry>) {
                 Modifier
                     .fillMaxWidth()
                     .height(150.dp)
-                    .pointerInput(dailyPoints) {
-                        val padX = 6.dp.toPx()
-                        val hitRadiusPx = 28.dp.toPx()
+                    .pointerInput(chartPoints) {
                         awaitPointerEventScope {
                             while (true) {
                                 val event = awaitPointerEvent()
-                                val points = computeChartPoints(
-                                    dailyPoints = dailyPoints,
+                                val geometry = computeBarRects(
+                                    chartPoints = chartPoints,
                                     width = size.width.toFloat(),
                                     height = size.height.toFloat(),
                                     padX = padX,
+                                    maxBarWidthPx = maxBarWidthPx,
                                 )
                                 val change = event.changes.firstOrNull()
                                 when (event.type) {
                                     PointerEventType.Enter,
                                     PointerEventType.Move -> {
                                         if (change != null) {
-                                            val matched = findHoveredPointIndex(change.position, points, hitRadiusPx)
+                                            val matched = findHoveredBarIndex(change.position, geometry, hitRadiusPx)
                                             if (matched != null || !change.pressed) {
                                                 hoveredIndex = matched
                                             }
@@ -166,7 +174,7 @@ fun ChartCard(entries: List<Entry>) {
                                     }
                                     PointerEventType.Press -> {
                                         if (change != null) {
-                                            hoveredIndex = findHoveredPointIndex(change.position, points, hitRadiusPx)
+                                            hoveredIndex = findHoveredBarIndex(change.position, geometry, hitRadiusPx)
                                         }
                                     }
                                     PointerEventType.Exit -> {
@@ -177,99 +185,97 @@ fun ChartCard(entries: List<Entry>) {
                         }
                     },
             ) {
-                val n = dailyPoints.size
-                if (n == 0) return@Canvas
+                val pointCount = chartPoints.size
+                if (pointCount == 0) return@Canvas
 
-                val minW = dailyPoints.minOf { it.maxWeight }
-                val maxW = dailyPoints.maxOf { it.maxWeight }
-                val weightRange = maxW - minW
+                val minIntensity = chartPoints.minOf { it.intensity }
+                val maxIntensity = chartPoints.maxOf { it.intensity }
+                val intensityRange = maxIntensity - minIntensity
 
-                val dayColors = dailyPoints.map { point ->
-                    val fraction = if (weightRange > 0.0) {
-                        ((point.maxWeight - minW) / weightRange).toFloat().coerceIn(0f, 1f)
+                val pointColors = chartPoints.map { point ->
+                    val fraction = if (intensityRange > 0.0) {
+                        ((point.intensity - minIntensity) / intensityRange).toFloat().coerceIn(0f, 1f)
                     } else {
                         0f
                     }
                     lerp(ChartGreenLight, ChartGreenDark, fraction)
                 }
 
-                val padX = 6.dp.toPx()
-                val baselineY = size.height
-                val points = computeChartPoints(dailyPoints, size.width, size.height, padX)
-
-                if (n == 1) {
-                    val y = points[0].y
-                    val color = dayColors[0]
-                    val areaPath = Path().apply {
-                        moveTo(padX, baselineY)
-                        lineTo(padX, y)
-                        lineTo(size.width - padX, y)
-                        lineTo(size.width - padX, baselineY)
-                        close()
-                    }
-                    val linePath = Path().apply {
-                        moveTo(padX, y)
-                        lineTo(size.width - padX, y)
-                    }
-                    drawPath(areaPath, color = color.copy(alpha = 0.6f))
-                    drawPath(
-                        linePath,
-                        color = color,
-                        style = Stroke(width = 2.5.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round),
-                    )
-                } else {
-                    val areaPath = Path().apply {
-                        moveTo(points.first().x, baselineY)
-                        points.forEach { lineTo(it.x, it.y) }
-                        lineTo(points.last().x, baselineY)
-                        close()
-                    }
-                    val linePath = Path().apply {
-                        moveTo(points.first().x, points.first().y)
-                        for (i in 1 until points.size) {
-                            lineTo(points[i].x, points[i].y)
-                        }
-                    }
-
-                    val fillStops = points.mapIndexed { i, p ->
-                        (p.x / size.width).coerceIn(0f, 1f) to dayColors[i].copy(alpha = 0.6f)
-                    }.toTypedArray()
-                    val lineStops = points.mapIndexed { i, p ->
-                        (p.x / size.width).coerceIn(0f, 1f) to dayColors[i]
-                    }.toTypedArray()
-
-                    drawPath(areaPath, brush = Brush.horizontalGradient(*fillStops))
-                    drawPath(
-                        linePath,
-                        brush = Brush.horizontalGradient(*lineStops),
-                        style = Stroke(width = 2.5.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round),
+                val geometry = computeBarRects(
+                    chartPoints = chartPoints,
+                    width = size.width,
+                    height = size.height,
+                    padX = padX,
+                    maxBarWidthPx = maxBarWidthPx,
+                )
+                val bars = geometry.bars
+                val points = bars.map { Offset(it.centerX, it.topY) }
+                val cornerRadius = 6.dp.toPx()
+                val baselineY = geometry.baselineY
+                val usableHeight = size.height * CHART_HEIGHT_FRACTION
+                val gridColor = Color.White.copy(alpha = 0.14f)
+                val dashEffect = PathEffect.dashPathEffect(
+                    floatArrayOf(4.dp.toPx(), 6.dp.toPx()),
+                    phase = 0f,
+                )
+                listOf(0.25f, 0.5f, 0.75f).forEach { fraction ->
+                    val gridY = baselineY - usableHeight * fraction
+                    drawLine(
+                        color = gridColor,
+                        start = Offset(padX, gridY),
+                        end = Offset(size.width - padX, gridY),
+                        strokeWidth = 1.dp.toPx(),
+                        pathEffect = dashEffect,
                     )
                 }
 
-                val activeIndex = hoveredIndex?.takeIf { it in points.indices }
-                if (activeIndex != null) {
-                    val activePoint = points[activeIndex]
+                bars.forEachIndexed { i, bar ->
+                    val color = pointColors[i]
+                    val barHeight = (baselineY - bar.topY).coerceAtLeast(1f)
+                    val radius = cornerRadius.coerceAtMost(barHeight / 2f).coerceAtMost((bar.right - bar.left) / 2f)
+                    val path = Path().apply {
+                        moveTo(bar.left, baselineY)
+                        lineTo(bar.left, bar.topY + radius)
+                        quadraticBezierTo(bar.left, bar.topY, bar.left + radius, bar.topY)
+                        lineTo(bar.right - radius, bar.topY)
+                        quadraticBezierTo(bar.right, bar.topY, bar.right, bar.topY + radius)
+                        lineTo(bar.right, baselineY)
+                        close()
+                    }
+                    drawPath(path, color = color.copy(alpha = 0.85f))
+                    drawPath(
+                        path,
+                        color = Color.White.copy(alpha = 0.45f),
+                        style = Stroke(width = 1.dp.toPx()),
+                    )
+                }
+
+                val hoveredBarIndex = hoveredIndex?.takeIf { it in points.indices }
+                if (hoveredBarIndex != null) {
+                    val activePoint = points[hoveredBarIndex]
                     drawLine(
-                        color = dayColors[activeIndex].copy(alpha = 0.5f),
+                        color = pointColors[hoveredBarIndex].copy(alpha = 0.5f),
                         start = activePoint,
                         end = Offset(activePoint.x, baselineY),
                         strokeWidth = 1.dp.toPx(),
                     )
                 }
 
-                points.forEachIndexed { i, p ->
-                    val isHovered = i == activeIndex
-                    val outerRadius = if (isHovered) 7.dp.toPx() else 5.dp.toPx()
-                    val innerRadius = if (isHovered) 4.5.dp.toPx() else 3.5.dp.toPx()
-                    drawCircle(color = Surface, radius = outerRadius, center = p)
-                    drawCircle(color = dayColors[i], radius = innerRadius, center = p)
+                if (hoveredBarIndex != null) {
+                    val bar = bars[hoveredBarIndex]
+                    drawRoundRect(
+                        color = Color.White.copy(alpha = 0.35f),
+                        topLeft = Offset(bar.left, bar.topY),
+                        size = Size(bar.right - bar.left, baselineY - bar.topY),
+                        cornerRadius = CornerRadius(cornerRadius, cornerRadius),
+                    )
                 }
 
-                if (activeIndex != null) {
-                    val activePoint = points[activeIndex]
-                    val activeColor = dayColors[activeIndex]
+                if (hoveredBarIndex != null) {
+                    val activePoint = points[hoveredBarIndex]
+                    val activeColor = pointColors[hoveredBarIndex]
                     val textLayout = textMeasurer.measure(
-                        text = formatDate(dailyPoints[activeIndex].date),
+                        text = chartPoints[hoveredBarIndex].label,
                         style = TextStyle(
                             color = TextMain,
                             fontSize = 11.sp,
@@ -281,7 +287,13 @@ fun ChartCard(entries: List<Entry>) {
                     val boxW = textLayout.size.width + (2f * hPad)
                     val boxH = textLayout.size.height + (2f * vPad)
                     val boxX = (activePoint.x - (boxW / 2f)).coerceIn(0f, (size.width - boxW).coerceAtLeast(0f))
-                    val boxY = (activePoint.y - boxH - 10.dp.toPx()).coerceAtLeast(0f)
+                    val gapAbove = 10.dp.toPx()
+                    val boxYAbove = activePoint.y - boxH - gapAbove
+                    val boxY = if (boxYAbove >= 0f) {
+                        boxYAbove
+                    } else {
+                        (activePoint.y + gapAbove).coerceAtMost((size.height - boxH).coerceAtLeast(0f))
+                    }
 
                     drawRoundRect(
                         color = Surface2,

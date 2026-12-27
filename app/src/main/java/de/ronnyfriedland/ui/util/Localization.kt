@@ -10,28 +10,33 @@ import java.util.Properties
 
 private const val STORAGE_DATE_PATTERN = "dd.MM.yyyy"
 
+/** Loads properties from assets for the given language, with fallback to English. */
+private fun loadProperties(context: Context, language: String): Properties {
+    val localizedProps = runCatching {
+        context.assets.open("i18n_$language.properties").use { Properties().apply { load(it.reader(Charsets.UTF_8)) } }
+    }.getOrElse { Properties() }
+
+    if (language == "en") {
+        return localizedProps
+    }
+
+    val fallbackProps = runCatching {
+        context.assets.open("i18n_en.properties").use { Properties().apply { load(it.reader(Charsets.UTF_8)) } }
+    }.getOrElse { Properties() }
+
+    return Properties(fallbackProps).apply {
+        putAll(localizedProps)
+    }
+}
+
 /**
  * Resolves localized strings from assets (i18n_<lang>.properties)
  * with automatic fallback to English.
  */
 @Composable
 fun localized(context: Context, key: String): String {
-    val lang = Locale.getDefault().language.lowercase(Locale.ROOT).let { if (it in listOf("de", "es")) it else "en" }
-    val properties = remember(lang) {
-        val currentProps = runCatching {
-            context.assets.open("i18n_$lang.properties").use { Properties().apply { load(it.reader(Charsets.UTF_8)) } }
-        }.getOrNull()
-        if (lang != "en") {
-            val defaultProps = runCatching {
-                context.assets.open("i18n_en.properties").use { Properties().apply { load(it.reader(Charsets.UTF_8)) } }
-            }.getOrNull()
-            Properties(defaultProps).apply {
-                if (currentProps != null) putAll(currentProps)
-            }
-        } else {
-            currentProps ?: Properties()
-        }
-    }
+    val language = Locale.getDefault().language.lowercase(Locale.ROOT).let { if (it in listOf("de", "es")) it else "en" }
+    val properties = remember(language) { loadProperties(context, language) }
     return properties.getProperty(key) ?: key
 }
 
@@ -57,6 +62,12 @@ fun formatDate(date: String, locale: Locale = Locale.getDefault()): String {
         else -> "MM/dd/yyyy"
     }
     return SimpleDateFormat(pattern, locale).format(parsed)
+}
+
+/** Formats a stored dd.MM.yyyy date string plus a timestamp for display according to the active locale. */
+fun formatDateTime(date: String, timestamp: Long, locale: Locale = Locale.getDefault()): String {
+    val time = SimpleDateFormat("HH:mm", locale).format(Date(timestamp))
+    return "${formatDate(date, locale)} $time"
 }
 
 /** Formats a weight double with one decimal place, removing trailing zeros. */
