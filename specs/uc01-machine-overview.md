@@ -1,7 +1,9 @@
 # UC01: Machine Overview
 
 ## 1. Description
-The user views the main dashboard containing all registered gym machines / equipment. Each machine is represented as an interactive card in a 2-column grid layout, displaying either a custom thumbnail image or an uppercase initial fallback, along with the latest workout achievement (weight and repetitions).
+The user views the main dashboard containing all registered gym machines / equipment. Each machine is represented as an interactive card in a 2-column grid layout, displaying either a custom thumbnail image or an uppercase initial fallback, along with the latest workout achievement (weight, repetitions, and rounds).
+
+> **Design reference:** Colors/layouts see [Design System](design-system.md), gestures see [Design System](design-system.md#4-interaction-patterns-gestures).
 
 ---
 
@@ -45,9 +47,16 @@ The user views the main dashboard containing all registered gym machines / equip
 ## 6. Acceptance Criteria
 - [ ] If no machines exist, the user clearly sees the empty state message.
 - [ ] Equipment tiles load thumbnail images efficiently without blocking UI rendering.
-- [ ] When an image is missing, the tile displays the first character of the machine name in uppercase on a dark surface background.
+- [ ] When an image is missing, the tile displays the first character of the machine name in uppercase on a dark surface background (`Surface2`, `Accent` text, `36.sp`).
 - [ ] The latest workout stats reflect the most recent entry (when multiple entries exist on the same day, the latest recorded entry on that day is shown), including repetitions and rounds.
 - [ ] A machine trained today displays a checkmark badge on its tile; machines not trained today show no badge.
-- [ ] The badge uses the same Canvas-drawn vector style and accent color as the app's other custom icons.
+- [ ] The badge uses the same Canvas-drawn vector style (`CheckIcon`) and accent color (`#8BC6A0`) as the app's other custom icons.
 - [ ] Tapping a card opens the correct machine detail screen.
 - [ ] Long-pressing triggers the deletion confirmation dialog.
+
+---
+
+## 7. Changelog
+| Date | Change | Files |
+| :--- | :--- | :--- |
+| 2026-12-27 | Added design-system reference, corrected tile fallback details (Surface2/Accent/36sp), added changelog | `specs/uc01-machine-overview.md` |

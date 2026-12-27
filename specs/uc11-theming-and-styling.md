@@ -3,6 +3,8 @@
 ## 1. Description
 FitProgress features a sleek, high-contrast dark theme optimized for gym environments and low-light conditions, utilizing an athletic green/gray/black color palette and custom vector artwork.
 
+> **Design reference:** This document is superseded by [Design System](design-system.md) for tokens and conventions. The color palette below is kept for historical context; the canonical token definitions live in `ui/theme/Theme.kt`.
+
 ---
 
 ## 2. Color Palette & Semantics
@@ -31,16 +33,25 @@ To avoid legibility issues in dark mode, text fields use custom explicit color d
 ---
 
 ## 4. App Icon & Brand Vector Artwork (`@drawable/ic_fitprogress`)
-The official application icon features a high-definition flexed bicep / muscle arm vector:
-- Black canvas (`#111513`) with subtle charcoal emblem circle (`#202723`) and green border (`#28734C`).
-- Main muscular arm silhouette rendered in athletic emerald green (`#28734C`).
-- Defined bicep peak and triceps highlights in light fitness gray (`#AAB5AD`).
-- Precise anatomical separation grooves and knuckle lines in deep shadow black (`#111513`).
+The official application icon is a vector drawable (`res/drawable/ic_fitprogress.xml`, 512×512 viewport) featuring a flexed bicep / muscle arm:
+- Background: `#030503` (near-black).
+- Outer green frame: `#39F000` stroke, inner green ring: `#168B08` stroke.
+- Arm silhouette: `#161616` fill with `#39F000` stroke.
+- Forearm/biceps highlights: `#737373`, `#BDBDBD`, `#858585`, `#B5B5B5`, `#777777`, `#C5C5C5`.
+- Muscle separation and knuckle details: `#292929`.
+- Used as `android:icon` and `android:roundIcon` in `AndroidManifest.xml`, and in `SplashScreen` via `painterResource(R.drawable.ic_fitprogress)`.
 
 ---
 
 ## 5. Acceptance Criteria
 - [ ] Consistent dark theme applied across all screens, dialogs, and cards.
-- [ ] Status bar and navigation bar match the `#111513` dark background.
+- [ ] Status bar and navigation bar match the `#111513` dark background (set in `styles.xml`).
 - [ ] Input fields maintain WCAG AA contrast standards for dark mode.
 - [ ] Vector drawables scale crisply across all screen densities without rasterization artifacts.
+
+---
+
+## 6. Changelog
+| Date | Change | Files |
+| :--- | :--- | :--- |
+| 2026-12-27 | Added design-system reference, corrected icon color details, added changelog | `specs/uc11-theming-and-styling.md` |

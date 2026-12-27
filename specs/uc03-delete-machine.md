@@ -3,6 +3,8 @@
 ## 1. Description
 The user permanently deletes a machine from their equipment catalog. Deletion requires explicit user confirmation via an AlertDialog and cascades to erase all workout entries associated with that machine.
 
+> **Design reference:** Colors see [Design System](design-system.md#2-design-tokens-colors), persistence see [UC09](uc09-data-persistence.md).
+
 ---
 
 ## 2. Actors
@@ -40,3 +42,10 @@ The user permanently deletes a machine from their equipment catalog. Deletion re
 - [ ] Confirmation dialog explicitly states the machine name and warns about data loss.
 - [ ] Deleting a machine completely purges its entry history (`entries_{machineId}`).
 - [ ] Overview list refreshes automatically upon deletion.
+
+---
+
+## 7. Changelog
+| Date | Change | Files |
+| :--- | :--- | :--- |
+| 2026-12-27 | Added design-system reference and changelog | `specs/uc03-delete-machine.md` |

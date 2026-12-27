@@ -1,7 +1,9 @@
 # UC06: Delete Workout Entry
 
 ## 1. Description
-The user deletes an individual workout entry from the machine's history list by using a horizontal swipe gesture that reveals a red delete button with a trash icon.
+The user deletes an individual workout entry from the machine's history list via a horizontal swipe gesture that reveals a red delete button with a trash icon.
+
+> **Design reference:** Gestures see [Design System](design-system.md#4-interaction-patterns-gestures), colors see [Design System](design-system.md#2-design-tokens-colors).
 
 ---
 
@@ -16,22 +18,31 @@ The user deletes an individual workout entry from the machine's history list by 
 ---
 
 ## 4. Main Flow
-1. In the history list, the user swipes a workout entry card horizontally to the left (`drag < -35f`).
-2. The card animates or shifts, and a red surface button (`0xFFB3261E`) with a custom vector `TrashIcon` appears on the right edge of the item row.
+1. In the history list, the user swipes a workout entry card horizontally to the left (`dragDistance < -35f`).
+2. `showDeleteButton` becomes `true` → red `Surface` button (`#B3261E`, `RoundedCornerShape(12.dp)`, `64×66.dp`) with `TrashIcon` (`25.dp`, `Color.White`) appears at the right edge of the row.
 3. The user taps the red delete button.
-4. The system executes `EntryRepository.deleteEntry(machineId, entry)`.
-5. The entry is removed from the list, and the remaining list and latest entry stats are re-evaluated and updated.
+4. `onDeleteEntry(entry)` → `FitProgressApp` calls `entryRepository.deleteEntry(selected.id, entry)`.
+5. `entriesForSelected` is reassigned with the updated list.
+6. The entry disappears; latest-entry card and chart update automatically.
 
 ---
 
 ## 5. Alternative Flows
-- **Dismiss Swipe / Swipe Back:** If the user drags to the right (`drag > 35f`), `revealDelete` is set to `false`, hiding the trash button and restoring the original full-width card layout.
-- **Accidental Swipe Cancellation:** If the user releases without tapping the trash icon, the delete button remains visible until swiped back or scrolled.
+- **Swipe back:** Horizontal drag right (`dragDistance > 35f`) → `showDeleteButton = false`, delete button disappears, card returns to full width.
+- **Swipe abort:** Release without tapping trash icon → delete button remains visible until swiped back or scrolled.
+- **No entry:** History list shows `entries_here`, no swipe possible.
 
 ---
 
 ## 6. Acceptance Criteria
-- [ ] Swiping left reveals the delete button with smooth drag detection.
-- [ ] Swiping right hides the delete button.
-- [ ] Tapping the revealed delete button deletes the selected entry immediately.
-- [ ] If the deleted entry was the latest one, the "Latest Entry" card automatically updates to show the previous most recent entry (or empty state if no entries remain).
+- [ ] Swiping left reveals delete button with smooth drag detection.
+- [ ] Swiping right hides delete button.
+- [ ] Tapping the revealed delete button deletes the entry immediately.
+- [ ] If the deleted entry was the latest one, the "Latest Entry" card automatically updates to the previous newest entry (or empty state if no entries remain).
+
+---
+
+## 7. Changelog
+| Date | Change | Files |
+| :--- | :--- | :--- |
+| 2026-12-27 | Spec aligned with implementation: swipe thresholds ±35px, delete button details (#B3261E, 64×66dp, TrashIcon 25dp), `onDeleteEntry` callback flow | `specs/uc06-delete-workout-entry.md` |

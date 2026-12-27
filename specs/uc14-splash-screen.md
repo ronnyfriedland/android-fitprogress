@@ -3,6 +3,8 @@
 ## 1. Description
 When the application starts on a cold launch, FitProgress presents a dark-themed, animated splash screen that seamlessly bridges the OS launch window and the main `OverviewScreen`. The splash screen animates the FitProgress emblem, an emerald progress ring with completion pulse, the split-tone `FITPROGRESS` wordmark, an expanding accent divider, and a localized tagline before smoothly transitioning into the equipment overview.
 
+> **Design reference:** Colors see [Design System](design-system.md#2-design-tokens-colors), localization see [UC08](uc08-localization-i18n.md).
+
 ---
 
 ## 2. Actors
@@ -57,3 +59,10 @@ When the application starts on a cold launch, FitProgress presents a dark-themed
 - [ ] Splash automatically fades out to `OverviewScreen` after ~1.75 seconds without obstructing touch input afterward.
 - [ ] Tapping the splash screen dismisses it immediately.
 - [ ] Rotating the device or navigating between `OverviewScreen` and `DetailScreen` does not replay the splash screen.
+
+---
+
+## 8. Changelog
+| Date | Change | Files |
+| :--- | :--- | :--- |
+| 2026-12-27 | Added design-system reference and changelog | `specs/uc14-splash-screen.md` |
