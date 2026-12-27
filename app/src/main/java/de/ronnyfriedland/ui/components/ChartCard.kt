@@ -23,6 +23,7 @@ import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
@@ -135,9 +136,10 @@ fun ChartCard(entries: List<Entry>) {
 
     var hoveredIndex by remember(chartPoints) { mutableStateOf<Int?>(null) }
     val textMeasurer = rememberTextMeasurer()
-    val padX = 6.dp.toPx()
-    val maxBarWidthPx = 48.dp.toPx()
-    val hitRadiusPx = 28.dp.toPx()
+    val density = LocalDensity.current
+    val padX = with(density) { 6.dp.toPx() }
+    val maxBarWidthPx = with(density) { 48.dp.toPx() }
+    val hitRadiusPx = with(density) { 28.dp.toPx() }
 
     Card(
         Modifier.fillMaxWidth().padding(top = 10.dp),
