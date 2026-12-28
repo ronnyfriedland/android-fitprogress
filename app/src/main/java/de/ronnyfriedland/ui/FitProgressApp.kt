@@ -24,6 +24,7 @@ import de.ronnyfriedland.data.SharedPreferencesEntryRepository
 import de.ronnyfriedland.data.SharedPreferencesMachineRepository
 import de.ronnyfriedland.model.Entry
 import de.ronnyfriedland.model.Machine
+import de.ronnyfriedland.ui.dialogs.AboutDialog
 import de.ronnyfriedland.ui.dialogs.EntryDialog
 import de.ronnyfriedland.ui.dialogs.MachineDialog
 import de.ronnyfriedland.ui.screens.DetailScreen
@@ -53,6 +54,7 @@ fun FitProgressApp(
     var entryPendingEdit by remember { mutableStateOf<Entry?>(null) }
     var showChart by remember { mutableStateOf(false) }
     var machinePendingDelete by remember { mutableStateOf<Machine?>(null) }
+    var showAboutDialog by remember { mutableStateOf(false) }
 
     val exportSuccessText = localized(context, "export_success")
     val exportFailedText = localized(context, "export_failed")
@@ -94,7 +96,8 @@ fun FitProgressApp(
                         onLongPressMachine = { machinePendingDelete = it },
                         onExport = {
                             exportLauncher.launch("fitprogress_export.json")
-                        }
+                        },
+                        onAbout = { showAboutDialog = true }
                     )
                 } else {
                     DetailScreen(
@@ -154,6 +157,10 @@ fun FitProgressApp(
                 }
             }
         )
+    }
+
+    if (showAboutDialog) {
+        AboutDialog(onDismiss = { showAboutDialog = false })
     }
 
     if (showMachineDialog) {

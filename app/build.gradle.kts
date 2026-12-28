@@ -3,6 +3,18 @@ plugins {
     id("org.jetbrains.kotlin.android")
     id("org.jetbrains.kotlin.plugin.compose")
 }
+fun gitOutput(vararg args: String): String? = try {
+    providers.exec {
+        commandLine("git", *args)
+    }.standardOutput.asText.get().trim().ifEmpty { null }
+} catch (e: Exception) {
+    logger.warn("git ${args.joinToString(" ")} fehlgeschlagen: ${e.message}")
+    null
+}
+
+val gitVersionName = gitOutput("describe", "--tags", "--always", "--dirty") ?: "0.0.0-dev"
+val gitVersionCode = gitOutput("rev-list", "--count", "HEAD")?.toIntOrNull() ?: 1
+
 android {
     namespace = "de.ronnyfriedland"
     compileSdk = 35
@@ -10,8 +22,8 @@ android {
         applicationId = "de.ronnyfriedland"
         minSdk = 35
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = gitVersionCode
+        versionName = gitVersionName
     }
     // Keep Java and Kotlin bytecode targets aligned (also when Android Studio runs on JDK 21).
     compileOptions {
@@ -21,7 +33,10 @@ android {
     kotlinOptions {
         jvmTarget = "17"
     }
-    buildFeatures { compose = true }
+    buildFeatures {
+        compose = true
+        buildConfig = true
+    }
     buildTypes {
         getByName("release") {
             signingConfig = signingConfigs.getByName("debug")

@@ -20,6 +20,7 @@ import androidx.compose.ui.unit.sp
 import de.ronnyfriedland.model.Entry
 import de.ronnyfriedland.model.Machine
 import de.ronnyfriedland.ui.components.DownloadIcon
+import de.ronnyfriedland.ui.components.InfoIcon
 import de.ronnyfriedland.ui.components.MachineTile
 import de.ronnyfriedland.ui.theme.Accent
 import de.ronnyfriedland.ui.theme.Bg
@@ -38,7 +39,8 @@ fun OverviewScreen(
     onOpen: (Long) -> Unit,
     onAdd: () -> Unit,
     onLongPressMachine: (Machine) -> Unit,
-    onExport: () -> Unit
+    onExport: () -> Unit,
+    onAbout: () -> Unit
 ) {
     val context = LocalContext.current
     Scaffold(
@@ -66,8 +68,13 @@ fun OverviewScreen(
                         fontSize = 14.sp
                     )
                 }
-                IconButton(onClick = onExport) {
-                    DownloadIcon(Modifier.size(26.dp), color = TextMain)
+                Row {
+                    IconButton(onClick = onAbout) {
+                        InfoIcon(Modifier.size(26.dp), color = TextMain)
+                    }
+                    IconButton(onClick = onExport) {
+                        DownloadIcon(Modifier.size(26.dp), color = TextMain)
+                    }
                 }
             }
             Spacer(Modifier.height(22.dp))

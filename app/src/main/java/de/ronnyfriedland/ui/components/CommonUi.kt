@@ -59,6 +59,19 @@ fun DownloadIcon(modifier: Modifier = Modifier, color: Color = Color.White) {
     }
 }
 
+/** Custom vector info icon: circle with an "i" inside. */
+@Composable
+fun InfoIcon(modifier: Modifier = Modifier, color: Color = Color.White) {
+    Canvas(modifier) {
+        val w = size.width
+        val h = size.height
+        val stroke = w * 0.08f
+        drawCircle(color, radius = w * 0.42f, center = Offset(w * 0.5f, h * 0.5f), style = Stroke(width = stroke))
+        drawLine(color, Offset(w * 0.5f, h * 0.34f), Offset(w * 0.5f, h * 0.56f), strokeWidth = stroke)
+        drawCircle(color, radius = w * 0.045f, center = Offset(w * 0.5f, h * 0.70f))
+    }
+}
+
 /** Custom vector checkmark icon drawn on Canvas. */
 @Composable
 fun CheckIcon(modifier: Modifier = Modifier, color: Color = Color(0xFF8BC6A0)) {
