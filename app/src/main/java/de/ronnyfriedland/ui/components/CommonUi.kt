@@ -42,6 +42,23 @@ fun TrashIcon(modifier: Modifier = Modifier, color: Color = Color.White) {
     }
 }
 
+/** Custom vector download icon: arrow pointing down onto a line. */
+@Composable
+fun DownloadIcon(modifier: Modifier = Modifier, color: Color = Color.White) {
+    Canvas(modifier) {
+        val w = size.width
+        val h = size.height
+        val stroke = w * 0.09f
+        // Arrow shaft
+        drawLine(color, Offset(w * 0.5f, h * 0.12f), Offset(w * 0.5f, h * 0.55f), strokeWidth = stroke)
+        // Arrow head
+        drawLine(color, Offset(w * 0.28f, h * 0.38f), Offset(w * 0.5f, h * 0.58f), strokeWidth = stroke)
+        drawLine(color, Offset(w * 0.72f, h * 0.38f), Offset(w * 0.5f, h * 0.58f), strokeWidth = stroke)
+        // Baseline the arrow lands on
+        drawLine(color, Offset(w * 0.18f, h * 0.82f), Offset(w * 0.82f, h * 0.82f), strokeWidth = stroke)
+    }
+}
+
 /** Custom vector checkmark icon drawn on Canvas. */
 @Composable
 fun CheckIcon(modifier: Modifier = Modifier, color: Color = Color(0xFF8BC6A0)) {

@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -18,6 +19,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import de.ronnyfriedland.model.Entry
 import de.ronnyfriedland.model.Machine
+import de.ronnyfriedland.ui.components.DownloadIcon
 import de.ronnyfriedland.ui.components.MachineTile
 import de.ronnyfriedland.ui.theme.Accent
 import de.ronnyfriedland.ui.theme.Bg
@@ -35,7 +37,8 @@ fun OverviewScreen(
     trainedToday: (Long) -> Boolean,
     onOpen: (Long) -> Unit,
     onAdd: () -> Unit,
-    onLongPressMachine: (Machine) -> Unit
+    onLongPressMachine: (Machine) -> Unit,
+    onExport: () -> Unit
 ) {
     val context = LocalContext.current
     Scaffold(
@@ -53,13 +56,20 @@ fun OverviewScreen(
                 .padding(horizontal = 20.dp)
         ) {
             Spacer(Modifier.height(24.dp))
-            Text("FITPROGRESS", color = Accent, fontSize = 12.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
-            Text(localized(context, "your_training"), color = TextMain, fontSize = 30.sp, fontWeight = FontWeight.Bold)
-            Text(
-                String.format(Locale.getDefault(), localized(context, "machines_count"), machines.size),
-                color = Muted,
-                fontSize = 14.sp
-            )
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text("FITPROGRESS", color = Accent, fontSize = 12.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
+                    Text(localized(context, "your_training"), color = TextMain, fontSize = 30.sp, fontWeight = FontWeight.Bold)
+                    Text(
+                        String.format(Locale.getDefault(), localized(context, "machines_count"), machines.size),
+                        color = Muted,
+                        fontSize = 14.sp
+                    )
+                }
+                IconButton(onClick = onExport) {
+                    DownloadIcon(Modifier.size(26.dp), color = TextMain)
+                }
+            }
             Spacer(Modifier.height(22.dp))
             if (machines.isEmpty()) {
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {

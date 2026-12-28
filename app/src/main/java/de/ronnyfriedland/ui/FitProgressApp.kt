@@ -1,6 +1,9 @@
 package de.ronnyfriedland.ui
 
 import android.content.Context
+import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -14,6 +17,7 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import de.ronnyfriedland.data.DataExporter
 import de.ronnyfriedland.data.EntryRepository
 import de.ronnyfriedland.data.MachineRepository
 import de.ronnyfriedland.data.SharedPreferencesEntryRepository
@@ -50,6 +54,23 @@ fun FitProgressApp(
     var showChart by remember { mutableStateOf(false) }
     var machinePendingDelete by remember { mutableStateOf<Machine?>(null) }
 
+    val exportSuccessText = localized(context, "export_success")
+    val exportFailedText = localized(context, "export_failed")
+    val exportLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.CreateDocument("application/json")
+    ) { uri ->
+        if (uri != null) {
+            val success = DataExporter.export(context, uri, machines) { machineId ->
+                entryRepository.getEntries(machineId)
+            }
+            Toast.makeText(
+                context,
+                if (success) exportSuccessText else exportFailedText,
+                Toast.LENGTH_SHORT
+            ).show()
+        }
+    }
+
     // Update entries whenever a machine is selected
     LaunchedEffect(selectedId) {
         entriesForSelected = selectedId?.let { entryRepository.getEntries(it) } ?: emptyList()
@@ -70,7 +91,10 @@ fun FitProgressApp(
                         },
                         onOpen = { selectedId = it },
                         onAdd = { showMachineDialog = true },
-                        onLongPressMachine = { machinePendingDelete = it }
+                        onLongPressMachine = { machinePendingDelete = it },
+                        onExport = {
+                            exportLauncher.launch("fitprogress_export.json")
+                        }
                     )
                 } else {
                     DetailScreen(
